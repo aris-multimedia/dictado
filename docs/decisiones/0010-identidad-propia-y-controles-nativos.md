@@ -6,9 +6,11 @@
 
 ## Contexto
 
-La ADR 0009 vistió la app con la marca de Aris Multimedia: los colores y las tipografías Syne y Geist de la web, un bloque oscuro "Desarrollado por" y la firma fija en el menú lateral. Al verla, el usuario corrigió el enfoque:
-
-> «Plantéalo como si fuese ya una app para el usuario y no solo para mí. Mi nombre y logo en pequeño, como mención para el que lo busque. Que la app tenga su identidad […] y que use botones nativos de Swift para que parezca una app más. Que tenga su identidad pero se note que es de Mac. Un poco como Wispr Flow.»
+La ADR 0009 vistió la app con la marca de Aris Multimedia: los colores y las tipografías Syne y Geist de la web, un bloque oscuro "Desarrollado por" y la firma fija en el menú lateral. Al verla, el usuario reorientó el encargo:
+- tratarla como un producto para cualquier usuario, no como una herramienta personal;
+- el autor, solo como una mención pequeña con su nombre y su logo;
+- identidad propia de la app (iconos, colores, estilo), pero con controles nativos, para que se reconozca como una app de Mac;
+- Wispr Flow como referencia.
 
 La referencia es Wispr Flow para Mac: fondo cálido, titulares con una serif con carácter, menú lateral y controles del sistema.
 
@@ -38,4 +40,4 @@ Opción 3:
 
 - Se eliminan Syne y Geist y se incluye Instrument Serif, de unos 70 KB.
 - El logo de Aris sigue en la app, pero solo en la línea de créditos.
-- **Lección para la entrevista:** el primer rediseño respondía a lo que pidió el usuario («mi firma, mi web»), no a para qué servía la app. Ver el resultado aclaró la necesidad real: un producto con identidad propia.
+- **Lección para la entrevista:** el primer rediseño respondía a la petición literal (la firma y la estética de la web del autor), no a para qué servía la app. Ver el resultado aclaró la necesidad real: un producto con identidad propia.

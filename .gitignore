@@ -9,3 +9,4 @@ bench/results/wk_tmp/
 .DS_Store
 docs/portfolio/video/*.mov
 .gstack/
+docs/portfolio/index.html

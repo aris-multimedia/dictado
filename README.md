@@ -42,7 +42,7 @@ Un dictado real, sin cortes: se mantiene ⌥ derecho, se habla, aparece la píld
 
 ![Dictado en funcionamiento: grabación, transcripción, pegado e historial](docs/portfolio/img/demo.gif)
 
-Vídeo completo (75 s, también recorre las secciones de la app y el modo oscuro): [docs/portfolio/video/demo.mp4](docs/portfolio/video/demo.mp4).
+Vídeo completo (72 s, también recorre las secciones de la app y el modo oscuro): [docs/portfolio/video/demo.mp4](docs/portfolio/video/demo.mp4).
 
 ## Arquitectura
 

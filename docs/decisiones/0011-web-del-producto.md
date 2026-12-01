@@ -67,7 +67,7 @@ Más adelante, la página de caso de estudio del portfolio personal enlazará a 
   - Al mantener la ⌥ derecha, o un botón en pantalla, reproduce los estados reales de la app: grabando, manos libres con ⌥ + espacio, Esc para descartar, toque corto ignorado, transcribiendo y pegado.
   - Pega frases de ejemplo.
   - No usa el micrófono, y se dice claramente que es una simulación.
-- **Vídeo:** grabación real del autor, sin cortes: 19 s en bucle en la portada y los 75 s completos más abajo.
+- **Vídeo:** grabación real del autor, sin cortes: 19 s en bucle en la portada y los 72 s completos más abajo (sin el final, en el que se veía cómo se paraba la grabación).
 
 **Privacidad y seguridad de la web**
 - **Sin analítica ni cookies.** Lo que mide el interés por la app es el contador de descargas de cada versión en GitHub (`download_count` en la API).

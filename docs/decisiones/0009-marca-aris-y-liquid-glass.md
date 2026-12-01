@@ -10,7 +10,7 @@ Con la app ya en uso diario, el usuario pidió cinco cosas:
 - adoptar el lenguaje visual del macOS nuevo (Liquid Glass);
 - un menú para moverse por la app;
 - una explicación de cómo funciona;
-- firmarla como autor ("Desarrollado por", con arismultimedia.com, su estudio y marca personal);
+- firmarla como autor, con un enlace a arismultimedia.com, su estudio y marca personal;
 - poder elegir modo oscuro, y en general más identidad, tomando como referencia su web.
 
 La web publicada (`NEW ARIS/web`, Next.js) tiene un sistema de diseño explícito en `globals.css`:

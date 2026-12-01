@@ -6,9 +6,9 @@
 
 ## Contexto
 
-En el uso real, el usuario dictó una lista ("Tengo que comprar huevos, harina, leche, pan y agua") y le llegó como una frase con comas. No es un error de transcripción. Whisper se entrenó con subtítulos y solo produce prosa puntuada: nunca hace listas ni saltos de línea. Wispr Flow las consigue pasando el texto por un segundo modelo de lenguaje.
+En el uso real, el usuario dictó una lista de la compra y le llegó como una frase con comas. No es un error de transcripción. Whisper se entrenó con subtítulos y solo produce prosa puntuada: nunca hace listas ni saltos de línea. Wispr Flow las consigue pasando el texto por un segundo modelo de lenguaje.
 
-La ADR 0003 dejó fuera de la v1 cualquier modelo de lenguaje por la latencia. El usuario pidió "otro modelo local que lo procese", con la duda de si se notaría demasiado.
+La ADR 0003 dejó fuera de la v1 cualquier modelo de lenguaje por la latencia. El usuario propuso que un segundo modelo local procesara el texto, con la duda de si la latencia se notaría demasiado.
 
 ## Opciones consideradas
 
@@ -55,7 +55,7 @@ Opción 4. Se activa con el interruptor **Formatear listas**, encendido por defe
 
 ## Revisión (2026-11-30, el mismo día): descartada
 
-Se implementó tal cual. En la primera prueba real, el usuario leyó varios ejemplos seguidos en **un único dictado**, con los títulos incluidos ("Lista de la compra. Tengo que comprar… Gracias."). La verificación hizo lo que debía: un texto con varias frases no es una lista, así que lo pegó sin formato. Para el usuario, "no funcionaba".
+Se implementó tal cual. En la primera prueba real, el usuario leyó varios ejemplos seguidos en **un único dictado**, con los títulos incluidos. La verificación hizo lo que debía: un texto con varias frases no es una lista, así que lo pegó sin formato. Desde fuera, parecía que la función no hacía nada.
 
 La conclusión fue de producto, no técnica: **el destinatario habitual de los dictados es un modelo de lenguaje** (Claude Code), que entiende igual una enumeración con comas que con guiones. Formatear listas añadía cerca de 1 s y más código para mantener, a cambio de algo que el lector final no necesita. Se revirtió el código (`ListFormatter`, `SmartFormatter`, el interruptor y el modo `--format`) y se volvió a los 22 tests.
 
