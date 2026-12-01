@@ -11,4 +11,4 @@ cp -R build/Dictado.app "$STAGING/"
 ln -s /Applications "$STAGING/Applications"
 mkdir -p dist
 hdiutil create -volname "Dictado" -srcfolder "$STAGING" -ov -format UDZO "dist/Dictado-$VERSION.dmg"
-shasum -a 256 "dist/Dictado-$VERSION.dmg" | tee "dist/Dictado-$VERSION.dmg.sha256"
+(cd dist && shasum -a 256 "Dictado-$VERSION.dmg" | tee "Dictado-$VERSION.dmg.sha256")
