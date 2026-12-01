@@ -4,6 +4,8 @@
 
 Dictado por voz para Mac: mantienes pulsada una tecla, hablas y el texto aparece escrito en la app que tengas delante. Todo en local, sin internet y gratis.
 
+**Web:** [dictado-mac.vercel.app](https://dictado-mac.vercel.app), con descarga, guía de instalación y una demo que se puede probar en el navegador.
+
 **Estado**: v0.1, en uso diario por su autor. Funciona el flujo completo (atajo → grabación → transcripción → pegado → historial) y está validado con voz real. [Descargar la última versión](https://github.com/aris-multimedia/dictado/releases/latest).
 
 ## Problema
@@ -82,6 +84,7 @@ El código se divide en dos módulos: **DictadoCore** (lógica pura, sin AppKit,
 | [0007](docs/decisiones/0007-identidad-visual-ventana.md) | Identidad visual propia en la ventana (paleta cálida, tarjetas, curva de latencia) | Componentes estándar del sistema, `List` coloreada |
 | [0010](docs/decisiones/0010-identidad-propia-y-controles-nativos.md) | Identidad propia de Dictado (coral del icono, papel cálido, Instrument Serif en titulares) sobre controles nativos de macOS; autor en una línea en Acerca de | Marca de Aris como identidad, todo nativo sin personalidad |
 | [0009](docs/decisiones/0009-marca-aris-y-liquid-glass.md) | Menú lateral, modo oscuro y Liquid Glass (la marca de Aris como identidad se sustituyó por la 0010) | Página única con pie, ventana de Ajustes aparte |
+| [0011](docs/decisiones/0011-web-del-producto.md) | Web del producto en `site/`: Astro estático en Vercel, descarga leída de GitHub al compilar, sin analítica ni cookies | Next.js, HTML a mano, GitHub Pages, repositorio aparte |
 | [0008](docs/decisiones/0008-listas-con-modelo-de-apple.md) | **Descartada:** formatear listas con el modelo local de Apple. Se implementó, se probó y se revirtió: quien lee los dictados suele ser otro modelo, que entiende las comas | Mantenerla con interruptor, reglas y comandos de voz |
 
 ## Seguridad y privacidad
@@ -120,6 +123,15 @@ swift test                 # tests de DictadoCore
 open build/Dictado.app
 ./scripts/render-assets.sh # regenera las imágenes de docs/portfolio/img y el icono
 ./scripts/make-dmg.sh      # empaqueta dist/Dictado-<versión>.dmg
+```
+
+La web del producto está en [site/](site/) (Astro). Se publica sola en Vercel con cada *push* a `main`:
+
+```bash
+cd site
+npm ci
+npm run dev                # http://localhost:4321
+npm run build              # genera site/dist
 ```
 
 Las imágenes del README se generan desde las vistas reales de la app con datos ficticios (`Dictado --render-assets`), así que siempre reflejan el diseño actual y nunca muestran dictados reales.

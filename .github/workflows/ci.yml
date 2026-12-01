@@ -19,3 +19,20 @@ jobs:
         run: swift test --filter DictadoCoreTests
       - name: Build the app bundle (ad-hoc signed)
         run: ./scripts/build-app.sh
+
+  site:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Build the website
+        run: npm run build

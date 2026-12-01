@@ -22,6 +22,8 @@ Todas se generan con `scripts/render-assets.sh` a partir de las vistas SwiftUI r
 | `menu.png` | El menú de la barra superior |
 | `app-icon.png` (1024×1024) | Icono de la app, para cabecera o tarjeta del proyecto |
 
+Web del producto: https://dictado-mac.vercel.app (código en [site/](../../site/), decisión en la [ADR 0011](../decisiones/0011-web-del-producto.md)). Es el destino del botón "Ver en directo" de la futura página de caso de estudio del portfolio.
+
 Grabado con la app real (2026-12-01, sin sonido, 75 s): [video/demo.mp4](video/demo.mp4), comprimido a 1,4 MB. De él sale [img/demo.gif](img/demo.gif), los 19 s del dictado (píldora → transcripción → pegado → historial), que es el que se ve en el README. El original de QuickTime (`video/demo-original.mov`, 17 MB) se queda en local, fuera del repo. Para la página de portfolio falta una versión con voz en off según el guion de abajo.
 
 ## El relato en una frase
