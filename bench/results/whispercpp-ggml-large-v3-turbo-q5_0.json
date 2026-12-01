@@ -1,0 +1,50 @@
+[
+  {
+    "id": "es_corta",
+    "lang": "es",
+    "audio_s": 5.4,
+    "median_ms": 1020,
+    "wer": 0.0,
+    "text": "Vale, ahora revisa el componente del historial y añade un test para comprobar que las fechas se guardan bien."
+  },
+  {
+    "id": "es_tecnica",
+    "lang": "es",
+    "audio_s": 6.2,
+    "median_ms": 1030,
+    "wer": 0.0,
+    "text": "Crea una función en Swift que lea el archivo de configuración y, si no existe, que devuelva los valores por defecto."
+  },
+  {
+    "id": "es_mezcla",
+    "lang": "es",
+    "audio_s": 4.3,
+    "median_ms": 983,
+    "wer": 0.111,
+    "text": "Haz un commit con el mensaje fix hotkey state machine y luego haz puja la rama main."
+  },
+  {
+    "id": "es_larga",
+    "lang": "es",
+    "audio_s": 19.9,
+    "median_ms": 1234,
+    "wer": 0.043,
+    "text": "Te cuento la idea. Quiero una aplicación de escritorio para Mac que funcione con un atajo de teclado. Mantengo pulsada la tecla OpFone, hablo, y cuando la suelto el texto aparece escrito en la aplicación que te va abierta. Además tiene que guardar un historial con todo lo que he dictado y la hora, para poder buscarlo después. Todo tiene que funcionar en local, sin internet y sin pagar nada."
+  },
+  {
+    "id": "ca_corta",
+    "lang": "ca",
+    "audio_s": 5.2,
+    "median_ms": 989,
+    "wer": 0.0,
+    "text": "Bon dia, avui vull acabar la primera versió de l'aplicació i gravar un vídeo per a la web."
+  },
+  {
+    "id": "en_tecnica",
+    "lang": "en",
+    "audio_s": 6.7,
+    "median_ms": 978,
+    "wer": 0.095,
+    "text": "Please refactor the audio recorder so that it converts the input to 16 kHz mono before sending it to the model."
+  }
+]

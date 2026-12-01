@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift version
+        run: swift --version
+      - name: Unit tests (DictadoCore)
+        run: swift test --filter DictadoCoreTests
+      - name: Build the app bundle (ad-hoc signed)
+        run: ./scripts/build-app.sh

@@ -1,0 +1,7 @@
+id	voice	lang	text
+es_corta	Mónica	es	Vale, ahora revisa el componente del historial y añade un test para comprobar que las fechas se guardan bien.
+es_tecnica	Mónica	es	Crea una función en Swift que lea el archivo de configuración y, si no existe, que devuelva los valores por defecto.
+es_mezcla	Mónica	es	Haz un commit con el mensaje fix hotkey state machine y luego haz push a la rama main.
+es_larga	Mónica	es	Te cuento la idea. Quiero una aplicación de escritorio para Mac que funcione con un atajo de teclado. Mantengo pulsada la tecla Option, hablo, y cuando la suelto el texto aparece escrito en la aplicación que tenga abierta. Además tiene que guardar un historial con todo lo que he dictado y la hora, para poder buscarlo después. Todo tiene que funcionar en local, sin internet y sin pagar nada.
+ca_corta	Montse	ca	Bon dia, avui vull acabar la primera versió de l'aplicació i gravar un vídeo per a la web.
+en_tecnica	Samantha	en	Please refactor the audio recorder so that it converts the input to sixteen kilohertz mono before sending it to the model.

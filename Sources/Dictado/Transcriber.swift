@@ -1,0 +1,113 @@
+import Foundation
+import WhisperKit
+
+/// Wraps WhisperKit: downloads the model the first time, keeps it loaded in
+/// memory and transcribes 16 kHz audio buffers.
+///
+/// Model choice (see docs/benchmark.md and ADR 0004): Whisper large-v3 turbo,
+/// compressed to 632 MB for Core ML. It ran at ~620 ms median on an M5 with the
+/// same accuracy as the 1.6 GB variant.
+actor Transcriber {
+    enum Status: Equatable, Sendable {
+        case idle
+        case downloading(fraction: Double)
+        /// First launch: Core ML compiles the model for the Neural Engine (~2 min, once).
+        case loading(firstTime: Bool)
+        case ready
+        case failed(String)
+    }
+
+    struct Output: Sendable {
+        var text: String
+        var language: String?
+    }
+
+    static let variant = "large-v3-v20240930_turbo_632MB"
+    static let repo = "argmaxinc/whisperkit-coreml"
+
+    /// ~/Library/Application Support/Dictado/WhisperKit
+    static var baseFolder: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Dictado/WhisperKit", isDirectory: true)
+    }
+
+    static var modelFolder: URL {
+        baseFolder.appendingPathComponent("models/\(repo)/openai_whisper-\(variant)", isDirectory: true)
+    }
+
+    private var pipe: WhisperKit?
+    private var onStatus: (@Sendable (Status) -> Void)?
+
+    func setStatusHandler(_ handler: @escaping @Sendable (Status) -> Void) {
+        onStatus = handler
+    }
+
+    func load() async {
+        guard pipe == nil else { return }
+        do {
+            let fm = FileManager.default
+            let isDownloaded = fm.fileExists(atPath: Self.modelFolder.appendingPathComponent("config.json").path)
+            // Core ML caches the compiled model; this marker tells us whether we
+            // already went through the slow first compilation on this Mac.
+            let compiledMarker = Self.baseFolder.appendingPathComponent(".compiled-\(Self.variant)")
+            let firstTime = !fm.fileExists(atPath: compiledMarker.path)
+
+            var folder = Self.modelFolder
+            if !isDownloaded {
+                report(.downloading(fraction: 0))
+                folder = try await WhisperKit.download(
+                    variant: Self.variant,
+                    downloadBase: Self.baseFolder,
+                    from: Self.repo,
+                    progressCallback: { [weak self] progress in
+                        let fraction = progress.fractionCompleted
+                        Task { await self?.report(.downloading(fraction: fraction)) }
+                    })
+            }
+
+            report(.loading(firstTime: firstTime))
+            let config = WhisperKitConfig(
+                modelFolder: folder.path,
+                tokenizerFolder: Self.baseFolder,
+                verbose: false,
+                logLevel: .error,
+                load: true,
+                download: false)
+            let pipe = try await WhisperKit(config)
+            fm.createFile(atPath: compiledMarker.path, contents: nil)
+            // Warm-up: the first inference after loading is ~2x slower (1.4 s vs
+            // 0.6 s measured) while the Neural Engine spins up. Pay it now, not
+            // on the user's first dictation.
+            _ = try? await pipe.transcribe(audioArray: [Float](repeating: 0, count: 16_000))
+            self.pipe = pipe
+            report(.ready)
+        } catch {
+            report(.failed(error.localizedDescription))
+        }
+    }
+
+    func transcribe(_ samples: [Float]) async throws -> Output {
+        guard let pipe else { throw TranscriberError.notReady }
+        let options = DecodingOptions(
+            task: .transcribe,
+            language: nil,              // auto-detect: Spanish, Catalan and English mixed
+            temperature: 0,
+            usePrefillPrompt: false,
+            detectLanguage: true,
+            skipSpecialTokens: true,
+            withoutTimestamps: true,
+            chunkingStrategy: .vad)     // long dictations are split at pauses
+        let results = try await pipe.transcribe(audioArray: samples, decodeOptions: options)
+        let text = results.map(\.text).joined(separator: " ")
+        return Output(text: text, language: results.first?.language)
+    }
+
+    private func report(_ status: Status) {
+        onStatus?(status)
+    }
+
+    enum TranscriberError: LocalizedError {
+        case notReady
+        var errorDescription: String? { "El modelo todavía se está preparando." }
+    }
+}
