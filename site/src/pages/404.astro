@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Wave from '../components/Wave.astro';
+---
+<Base title="Página no encontrada · Dictado" description="Esta página no existe.">
+  <section class="wrap nf">
+    <Wave class="nf-wave" />
+    <h1>Aquí no hay nada que transcribir.</h1>
+    <p class="lead">La página que buscas no existe o ha cambiado de sitio.</p>
+    <a class="btn btn-primary" href="/">Volver al inicio</a>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    padding-block: clamp(80px, 14vw, 180px);
+    display: grid;
+    gap: 24px;
+    justify-items: start;
+  }
+
+  .nf :global(.nf-wave) {
+    width: 96px;
+    color: var(--ink);
+  }
+
+  .nf h1 {
+    font-size: clamp(44px, 6vw, 80px);
+    max-width: 14ch;
+  }
+</style>

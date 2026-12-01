@@ -1,0 +1,164 @@
+---
+// CSS replica of the recording pill (RecordingPanel.swift): a black capsule
+// with white level bars. Decorative; the live version is in TryIt.astro.
+interface Props {
+  state: 'ptt' | 'handsfree' | 'transcribing' | 'done';
+  timer?: string;
+  class?: string;
+}
+const { state, timer = '0:14', class: className } = Astro.props;
+const BARS = 17;
+// Taller in the middle, like a voice envelope; each bar with its own rhythm.
+const bars = Array.from({ length: BARS }, (_, i) => ({
+  env: (1 - Math.abs(i - 8) / 9).toFixed(3),
+  dur: (0.7 + ((i * 0.13) % 0.5)).toFixed(2),
+  delay: (-i * 0.17).toFixed(2),
+}));
+---
+<div class:list={['pill', `pill-${state}`, className]} aria-hidden="true">
+  {state === 'handsfree' && (
+    <span class="pill-btn pill-btn-quiet">
+      <svg viewBox="0 0 16 16" width="10" height="10"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+    </span>
+  )}
+  {(state === 'ptt' || state === 'handsfree') && (
+    <span class="bars">
+      {bars.map((b) => <i style={`--env:${b.env};--dur:${b.dur}s;--delay:${b.delay}s`} />)}
+    </span>
+  )}
+  {state === 'handsfree' && <span class="pill-timer">{timer}</span>}
+  {state === 'handsfree' && (
+    <span class="pill-btn pill-btn-main">
+      <svg viewBox="0 0 16 16" width="11" height="11"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </span>
+  )}
+  {state === 'transcribing' && (
+    <>
+      <span class="dots"><i /><i /><i /></span>
+      <span class="pill-label">Transcribiendo</span>
+    </>
+  )}
+  {state === 'done' && (
+    <svg class="pill-check" viewBox="0 0 16 16" width="15" height="15"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+  )}
+</div>
+
+<style is:global>
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--pill);
+    color: #fff;
+    border: 0.5px solid rgb(255 255 255 / 0.13);
+    box-shadow: 0 6px 16px rgb(0 0 0 / 0.28);
+    white-space: nowrap;
+  }
+
+  .pill-handsfree {
+    padding: 0 6px;
+  }
+
+  .pill-done {
+    padding: 0 26px;
+  }
+
+  .bars {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 22px;
+  }
+
+  .bars i {
+    width: 3px;
+    height: 22px;
+    border-radius: 2px;
+    background: #fff;
+    opacity: calc(0.55 + 0.45 * var(--env));
+    transform: scaleY(calc(0.18 + 0.5 * var(--env)));
+    animation: talk var(--dur, 0.9s) ease-in-out infinite alternate;
+    animation-delay: var(--delay, 0s);
+  }
+
+  @keyframes talk {
+    0% {
+      transform: scaleY(0.16);
+    }
+    55% {
+      transform: scaleY(calc(0.3 + 0.7 * var(--env)));
+    }
+    100% {
+      transform: scaleY(calc(0.2 + 0.35 * var(--env)));
+    }
+  }
+
+  .pill-timer {
+    font: 500 13px/1 var(--sans);
+    font-variant-numeric: tabular-nums;
+    color: rgb(255 255 255 / 0.6);
+    min-width: 32px;
+  }
+
+  .pill-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+  }
+
+  .pill-btn-quiet {
+    background: rgb(255 255 255 / 0.16);
+    color: #fff;
+  }
+
+  .pill-btn-main {
+    background: #fff;
+    color: #000;
+  }
+
+  .dots {
+    display: inline-flex;
+    gap: 4px;
+  }
+
+  .dots i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fff;
+    animation: dot 1.1s ease-in-out infinite;
+  }
+
+  .dots i:nth-child(2) {
+    animation-delay: 0.18s;
+  }
+
+  .dots i:nth-child(3) {
+    animation-delay: 0.36s;
+  }
+
+  @keyframes dot {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    40% {
+      opacity: 1;
+    }
+  }
+
+  .pill-label {
+    font: 600 14px/1 var(--sans);
+    color: rgb(255 255 255 / 0.8);
+  }
+
+  .pill-check {
+    color: #fff;
+  }
+</style>

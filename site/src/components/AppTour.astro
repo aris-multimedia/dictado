@@ -1,0 +1,139 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import mainLight from '../assets/shots/main-window.png';
+import mainDark from '../assets/shots/main-window-dark.png';
+
+const features = [
+  { icon: 'magnifying-glass', title: 'Historial con buscador', text: 'Cada dictado queda guardado con la app a la que fue. Encuentra aquel mensaje de la semana pasada.' },
+  { icon: 'gauge', title: 'Sabes lo rápido que va', text: 'Cuántos dictados, cuántas palabras y la latencia real de cada uno, medida en tu Mac.' },
+  { icon: 'copy', title: 'Copia con un clic', text: '¿Lo querías en otro sitio? Pasa el ratón por un dictado y cópialo.' },
+  { icon: 'moon-stars', title: 'Claro u oscuro', text: 'Sigue el modo del sistema o elige uno. Igual que el resto de tu Mac.' },
+];
+---
+<section class="section tour" aria-labelledby="tour-title">
+  <div class="wrap">
+    <div class="tour-grid">
+      <div class="tour-copy reveal">
+        <h2 id="tour-title">Una app de Mac, no una web metida en una ventana.</h2>
+        <p class="lead">
+          Hecha en Swift con los controles nativos de macOS. Ocupa 5 MB, arranca en segundos y vive en la barra de menús.
+          Cuando abres su ventana, encuentras tus dictados.
+        </p>
+        <ul class="features">
+          {features.map((f) => (
+            <li>
+              <Icon name={f.icon} size={30} weight="light" class="feature-icon" />
+              <div>
+                <h3>{f.title}</h3>
+                <p class="muted">{f.text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="tour-shots reveal" aria-label="Capturas de la ventana de Dictado, con datos de ejemplo">
+        <div class="window shot shot-main">
+          <Image src={mainLight} alt="Ventana de Dictado en modo claro: estado, atajos, cifras de latencia e historial de dictados de ejemplo" widths={[640, 960, 1280]} sizes="(max-width: 960px) 92vw, 640px" />
+        </div>
+        <div class="window shot shot-dark">
+          <Image src={mainDark} alt="La misma ventana en modo oscuro" widths={[480, 720, 960]} sizes="(max-width: 960px) 60vw, 420px" />
+        </div>
+      </div>
+    </div>
+
+    <figure class="tour-video reveal">
+      <div class="window">
+        <video
+          src="/video/dictado-tour.mp4"
+          poster="/video/dictado-tour-poster.jpg"
+          width="1182"
+          height="844"
+          controls
+          muted
+          playsinline
+          preload="none"
+        ></video>
+      </div>
+      <figcaption class="muted">
+        La app entera en 75 segundos, sin cortes: la ventana, los ajustes, el modo oscuro y un dictado real en TextEdit.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .tour-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 64px clamp(48px, 6vw, 96px);
+    align-items: center;
+  }
+
+  .tour-copy .lead {
+    margin-top: 24px;
+  }
+
+  .features {
+    list-style: none;
+    margin: 40px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 26px;
+  }
+
+  .features li {
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    gap: 18px;
+  }
+
+  .features :global(.feature-icon) {
+    color: var(--coral);
+    margin-top: 1px;
+  }
+
+  .features h3 {
+    font-size: 17px;
+    margin-bottom: 4px;
+  }
+
+  .features p {
+    font-size: 15.5px;
+  }
+
+  .tour-shots {
+    position: relative;
+    padding-bottom: 18%;
+  }
+
+  .shot-main {
+    width: 88%;
+  }
+
+  .shot-dark {
+    position: absolute;
+    width: 58%;
+    right: 0;
+    bottom: 0;
+  }
+
+  .tour-video {
+    margin: clamp(72px, 9vw, 128px) auto 0;
+    max-width: 1000px;
+  }
+
+  .tour-video figcaption {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 14.5px;
+  }
+
+  @media (max-width: 960px) {
+    .tour-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+</style>

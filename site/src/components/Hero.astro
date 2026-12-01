@@ -1,0 +1,199 @@
+---
+import Icon from './Icon.astro';
+import { formatSize, type Release } from '../lib/release';
+
+interface Props {
+  release: Release;
+}
+const { release } = Astro.props;
+---
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <h1 id="hero-title" class="hero-title">Habla. El texto aparece donde tengas el cursor.</h1>
+
+    <div class="hero-row">
+      <p class="lead hero-lead">
+        Dictado convierte tu voz en texto en menos de un segundo, en cualquier app del Mac. Sin internet, sin cuenta y
+        sin pagar: el audio no sale de tu ordenador.
+      </p>
+
+      <div class="hero-cta">
+        <div class="hero-buttons">
+          <a class="btn btn-primary btn-lg" href={release.dmgUrl} data-download>
+            <Icon name="download-simple" size={20} weight="bold" />
+            Descargar para Mac
+          </a>
+          <a class="btn btn-quiet btn-lg" href="#pruebalo">Probarlo aquí</a>
+        </div>
+        <p class="hero-meta">
+          Versión {release.version} · {formatSize(release.dmgSizeMB)} · macOS 14 o posterior, Mac con chip Apple
+        </p>
+      </div>
+    </div>
+
+    <figure class="hero-media">
+      <div class="screen">
+        <video
+          class="hero-video"
+          src="/video/dictado-hero.mp4"
+          poster="/video/dictado-hero-poster.jpg"
+          width="1182"
+          height="844"
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          aria-describedby="hero-video-desc"
+        ></video>
+      </div>
+      <figcaption id="hero-video-desc" class="sr-only">
+        Grabación real: con TextEdit abierto se mantiene pulsada la tecla Opción derecha, aparece la píldora con la
+        onda de voz, al soltar transcribe y la frase se pega en el documento y en el historial de Dictado.
+      </figcaption>
+
+      <div class="hero-note" aria-hidden="true">
+        <span class="hero-note-check"><Icon name="check" size={14} weight="bold" /></span>
+        <span><strong>Pegado en 713 ms</strong><br />Transcrito en este Mac</span>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<script>
+  // Autoplay only while visible and only if the visitor hasn't asked for less motion.
+  const video = document.querySelector<HTMLVideoElement>('.hero-video');
+  if (video) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    if (reduce.matches) {
+      video.controls = true;
+    } else if ('IntersectionObserver' in window) {
+      new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) video.play().catch(() => (video.controls = true));
+          else video.pause();
+        },
+        { threshold: 0.25 },
+      ).observe(video);
+    }
+  }
+</script>
+
+<style>
+  .hero {
+    padding-block: clamp(40px, 7vw, 96px) clamp(64px, 9vw, 128px);
+  }
+
+  .hero-title {
+    max-width: 17ch;
+  }
+
+  .hero-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 32px 64px;
+    margin-top: clamp(28px, 3.5vw, 44px);
+  }
+
+  .hero-lead {
+    max-width: 54ch;
+  }
+
+  .hero-cta {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+  }
+
+  .hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .btn-lg {
+    min-height: 54px;
+    padding-inline: 26px;
+    font-size: 17px;
+  }
+
+  .hero-meta {
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+
+  .hero-media {
+    position: relative;
+    margin: clamp(48px, 6vw, 80px) 0 0;
+  }
+
+  .screen {
+    border-radius: clamp(10px, 1.4vw, 18px);
+    overflow: hidden;
+    box-shadow: var(--shadow-window);
+    background: #2a2622;
+    aspect-ratio: 1182 / 844;
+    max-width: 1180px;
+    margin-inline: auto;
+  }
+
+  .hero-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero-note {
+    position: absolute;
+    right: max(0px, calc((100% - 1180px) / 2 - 36px));
+    bottom: clamp(-28px, -2vw, -16px);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px 14px 14px;
+    border-radius: 14px;
+    background: var(--card);
+    box-shadow: var(--shadow-window);
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--muted);
+  }
+
+  .hero-note strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .hero-note-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #1f9d55;
+    color: #fff;
+  }
+
+  @media (max-width: 900px) {
+    .hero-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .hero-buttons {
+      width: 100%;
+    }
+
+    .hero-buttons .btn {
+      flex: 1 1 100%;
+    }
+
+    .hero-note {
+      position: static;
+      margin: 16px auto 0;
+      width: fit-content;
+    }
+  }
+</style>

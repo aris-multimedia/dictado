@@ -8,3 +8,4 @@ bench/audio/
 bench/results/wk_tmp/
 .DS_Store
 docs/portfolio/video/*.mov
+.gstack/

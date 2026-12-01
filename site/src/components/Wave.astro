@@ -1,0 +1,29 @@
+---
+// The waveform from the app icon: nine rounded bars, the centre one in coral.
+interface Props {
+  class?: string;
+  coral?: boolean;
+}
+const { class: className, coral = true } = Astro.props;
+const heights = [0.2, 0.42, 0.62, 0.8, 1, 0.8, 0.62, 0.42, 0.2];
+const w = 10;
+const gap = 7;
+const H = 100;
+---
+<svg
+  class:list={['wave', className]}
+  viewBox={`0 0 ${heights.length * w + (heights.length - 1) * gap} ${H}`}
+  aria-hidden="true"
+  fill="currentColor"
+>
+  {heights.map((h, i) => (
+    <rect
+      x={i * (w + gap)}
+      y={(H - H * h) / 2}
+      width={w}
+      height={H * h}
+      rx={w / 2}
+      fill={coral && i === 4 ? 'var(--coral)' : undefined}
+    />
+  ))}
+</svg>

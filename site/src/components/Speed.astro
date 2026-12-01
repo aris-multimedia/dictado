@@ -1,0 +1,208 @@
+---
+import { REPO_URL } from '../lib/release';
+
+// docs/benchmark.md (Apple M5, 2026-11-30): median inference with the model
+// already loaded, synthetic voices in Spanish, Catalan and English.
+const engines = [
+  { name: 'Dictado · WhisperKit en el Neural Engine', ms: 618, size: '632 MB', ours: true },
+  { name: 'whisper.cpp en la GPU (Metal)', ms: 1005, size: '547 MB' },
+  { name: 'whisper.cpp, modelo completo', ms: 1045, size: '1,6 GB' },
+];
+const max = 1100;
+const figures = [
+  { value: '0,6 s', label: 'para una frase de 5 segundos, con el modelo ya cargado' },
+  { value: '3', label: 'idiomas en la misma frase: castellano, catalán e inglés, sin elegir nada' },
+  { value: '3,2 %', label: 'de palabras con error en el benchmark, frente al 4,2 % de la alternativa' },
+  { value: '0 €', label: 'hoy y siempre. Sin versión de pago' },
+];
+---
+<section class="section speed" aria-labelledby="speed-title">
+  <div class="wrap">
+    <div class="speed-grid">
+      <div class="speed-copy reveal">
+        <h2 id="speed-title">Antes de que vuelvas la vista, ya está escrito.</h2>
+        <p class="lead">
+          Dictado usa Whisper large-v3 turbo, el modelo de voz abierto de OpenAI, en una versión comprimida para el Neural
+          Engine de los chips de Apple. Se queda cargado en memoria, así que cada dictado empieza al instante.
+        </p>
+      </div>
+
+      <figure class="bench reveal" aria-labelledby="bench-cap">
+        <figcaption id="bench-cap">
+          <strong>Tiempo de transcripción</strong>
+          <span class="muted">Mediana con el modelo cargado. Menos es mejor.</span>
+        </figcaption>
+        <ul class="bench-rows">
+          {engines.map((e) => (
+            <li class:list={['bench-row', { ours: e.ours }]}>
+              <div class="bench-label">
+                <span>{e.name}</span>
+                <span class="muted">{e.size}</span>
+              </div>
+              <div class="bench-track">
+                <span class="bench-bar" style={`--w:${((e.ms / max) * 100).toFixed(1)}%`}></span>
+                <span class="bench-ms">{e.ms.toLocaleString('es-ES')} ms</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p class="bench-foot muted">
+          Medido en un MacBook con chip M5 y voces sintéticas.{' '}
+          <a href={`${REPO_URL}/blob/main/docs/benchmark.md`}>Cómo se midió</a>
+        </p>
+      </figure>
+    </div>
+
+    <dl class="figures">
+      {figures.map((f, i) => (
+        <div class="figure reveal" style={`transition-delay:${i * 70}ms`}>
+          <dt>{f.value}</dt>
+          <dd class="muted">{f.label}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .speed-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 48px clamp(48px, 7vw, 112px);
+    align-items: center;
+  }
+
+  .speed-copy .lead {
+    margin-top: 24px;
+  }
+
+  .bench {
+    margin: 0;
+    padding: 32px;
+    border-radius: var(--radius);
+    background: var(--card);
+    border: 1px solid var(--hairline);
+  }
+
+  .bench figcaption {
+    display: grid;
+    gap: 2px;
+    font-size: 15px;
+  }
+
+  .bench figcaption strong {
+    font-weight: 600;
+    font-size: 17px;
+  }
+
+  .bench-rows {
+    list-style: none;
+    margin: 28px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 22px;
+  }
+
+  .bench-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14.5px;
+    margin-bottom: 8px;
+  }
+
+  .ours .bench-label span:first-child {
+    font-weight: 600;
+  }
+
+  .bench-track {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .bench-bar {
+    height: 12px;
+    width: var(--w);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--ink) 22%, transparent);
+    transform-origin: left;
+    transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .reveal:not(.in) .bench-bar {
+    transform: scaleX(0.05);
+  }
+
+  .ours .bench-bar {
+    background: var(--coral);
+  }
+
+  .bench-ms {
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .bench-foot {
+    margin-top: 24px;
+    font-size: 13.5px;
+  }
+
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: clamp(64px, 8vw, 112px) 0 0;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .figure {
+    padding: 32px 28px 0 0;
+  }
+
+  .figure + .figure {
+    padding-left: 28px;
+    border-left: 1px solid var(--hairline);
+  }
+
+  .figure dt {
+    font: 400 clamp(48px, 5vw, 72px) / 1 var(--serif);
+  }
+
+  .figure dd {
+    margin: 12px 0 0;
+    font-size: 15px;
+    max-width: 26ch;
+  }
+
+  @media (max-width: 960px) {
+    .speed-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .figures {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .figure:nth-child(3) {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .figure:nth-child(n + 3) {
+      padding-top: 40px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .bench {
+      padding: 22px;
+    }
+
+    .bench-label {
+      flex-direction: column;
+      gap: 0;
+    }
+  }
+</style>

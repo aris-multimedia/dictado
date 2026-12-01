@@ -1,0 +1,128 @@
+---
+import Icon from './Icon.astro';
+import Wave from './Wave.astro';
+import { REPO_URL, formatSize, type Release } from '../lib/release';
+
+interface Props {
+  release: Release;
+}
+const { release } = Astro.props;
+---
+<section class="final" aria-labelledby="final-title">
+  <div class="wrap final-grid">
+    <div class="final-main reveal">
+      <Wave class="final-wave" />
+      <h2 id="final-title">Deja de teclear lo que puedes decir.</h2>
+      <div class="final-actions">
+        <a class="btn btn-primary btn-lg" href={release.dmgUrl} data-download>
+          <Icon name="download-simple" size={20} weight="bold" />
+          Descargar Dictado {release.version}
+        </a>
+        <a class="btn btn-quiet btn-lg" href={REPO_URL}>
+          <Icon name="github-logo" size={20} />
+          Ver en GitHub
+        </a>
+      </div>
+      <p class="muted final-meta">Gratis · {formatSize(release.dmgSizeMB)} · Mac con chip Apple y macOS 14 o posterior</p>
+    </div>
+
+    <aside class="maker reveal" aria-labelledby="maker-title">
+      <h3 id="maker-title">Quién está detrás</h3>
+      <p class="muted">
+        Dictado es un proyecto personal de <strong>Adrià León Aris</strong>. Nació porque dicto todo el día, a personas y a
+        agentes de IA, y no quería pagar una suscripción ni mandar mi voz a un servidor.
+      </p>
+      <p class="muted">
+        El proceso entero está documentado en el repositorio: las decisiones técnicas, el benchmark de motores y lo que
+        se probó y se descartó.
+      </p>
+      <a class="maker-link" href="https://arismultimedia.com">arismultimedia.com <Icon name="arrow-up-right" size={16} /></a>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .final {
+    padding-block: clamp(96px, 12vw, 176px);
+    background: var(--paper-2);
+  }
+
+  .final-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: 56px clamp(48px, 7vw, 112px);
+    align-items: end;
+  }
+
+  .final :global(.final-wave) {
+    width: 120px;
+    color: var(--ink);
+    margin-bottom: 32px;
+  }
+
+  .final h2 {
+    max-width: 14ch;
+  }
+
+  .final-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 40px;
+  }
+
+  .btn-lg {
+    min-height: 54px;
+    padding-inline: 26px;
+    font-size: 17px;
+  }
+
+  .final-meta {
+    margin-top: 14px;
+    font-size: 13.5px;
+  }
+
+  .maker {
+    padding-top: 28px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .maker h3 {
+    font-size: 15px;
+    margin-bottom: 12px;
+  }
+
+  .maker p {
+    font-size: 15.5px;
+  }
+
+  .maker p + p {
+    margin-top: 12px;
+  }
+
+  .maker strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .maker-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 16px;
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  @media (max-width: 900px) {
+    .final-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .final-actions .btn {
+      flex: 1 1 100%;
+    }
+  }
+</style>

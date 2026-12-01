@@ -1,0 +1,492 @@
+---
+// Interactive simulation of the dictation gestures. No microphone, no model:
+// it replays the same states as the app (HotkeyStateMachine + pill) with
+// sample sentences, so visitors feel the flow before installing.
+---
+<section id="pruebalo" class="section try" aria-labelledby="try-title">
+  <div class="wrap try-grid">
+    <div class="try-copy reveal">
+      <h2 id="try-title">Pruébalo sin instalar nada.</h2>
+      <p class="lead">
+        Mantén pulsada la tecla <span class="keycap">⌥</span> de la derecha, o el botón, y suelta. Así funciona en el
+        Mac: sin ventanas que abrir ni botones que buscar.
+      </p>
+      <ul class="try-hints">
+        <li><span class="keys"><span class="keycap">⌥</span><span class="plus">+</span><span class="keycap word">espacio</span></span> manos libres, para hablar sin mantener la tecla</li>
+        <li><span class="keys"><span class="keycap word">esc</span></span> descarta lo que llevas</li>
+      </ul>
+      <p class="try-note">
+        Es una simulación: esta página no usa tu micrófono y escribe frases de ejemplo. La app de verdad escribe lo que
+        dices, en cualquier app.
+      </p>
+    </div>
+
+    <div class="try-stage reveal">
+      <div class="window notes">
+        <div class="notes-bar">
+          <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="notes-title">Nota sin título</span>
+        </div>
+        <div class="notes-body" id="try-output" aria-live="polite">
+          <p class="notes-placeholder">Lo que dictes aparecerá aquí<span class="caret" aria-hidden="true"></span></p>
+        </div>
+      </div>
+
+      <div class="try-pill-slot">
+        <div class="pill try-pill" id="try-pill" hidden></div>
+      </div>
+      <p class="sr-only" id="try-status" aria-live="assertive"></p>
+
+      <button class="try-key" id="try-key" type="button">
+        <span class="keycap try-keycap" aria-hidden="true">⌥</span>
+        <span class="try-key-text">
+          <strong>Mantén pulsado para dictar</strong>
+          <span>Suelta para pegar</span>
+        </span>
+      </button>
+      <p class="try-hint" id="try-hint" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const PHRASES = [
+    'Revisa el README y dime qué falta para publicar la primera versión.',
+    "Bon dia! Us passo l'enllaç a la presentació de dijous.",
+    'Can you check why the CI pipeline only fails on macOS?',
+    'Apunta: llamar al taller a las cinco y mandar las fotos del presupuesto.',
+    'Haz un commit con el mensaje fix hotkey state machine y súbelo a la rama.',
+  ];
+  const BAR_COUNT = 17;
+  const TAP_MS = 300; // like the app: a shorter press is a shortcut, not dictation
+
+  const section = document.getElementById('pruebalo')!;
+  const pill = document.getElementById('try-pill')!;
+  const output = document.getElementById('try-output')!;
+  const status = document.getElementById('try-status')!;
+  const hint = document.getElementById('try-hint')!;
+  const key = document.getElementById('try-key') as HTMLButtonElement;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  type State = 'idle' | 'recording' | 'transcribing' | 'done';
+  let state: State = 'idle';
+  let handsFree = false;
+  let startedAt = 0;
+  let phraseIndex = 0;
+  let frame = 0;
+  let doneTimer = 0;
+  let inView = false;
+  let altDown = false;
+
+  new IntersectionObserver(([e]) => (inView = e.isIntersecting), { threshold: 0.3 }).observe(section);
+
+  const check =
+    '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const cross =
+    '<svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  const bars = `<span class="bars live">${'<i></i>'.repeat(BAR_COUNT)}</span>`;
+
+  function renderPill(view: 'ptt' | 'hands' | 'transcribing' | 'done') {
+    pill.hidden = false;
+    pill.className = `pill try-pill pill-${view === 'hands' ? 'handsfree' : view}`;
+    if (view === 'ptt') pill.innerHTML = bars;
+    if (view === 'hands')
+      pill.innerHTML = `<button class="pill-btn pill-btn-quiet" data-act="cancel" aria-label="Descartar">${cross}</button>${bars}<span class="pill-timer">0:00</span><button class="pill-btn pill-btn-main" data-act="stop" aria-label="Terminar y pegar">${check}</button>`;
+    if (view === 'transcribing')
+      pill.innerHTML = '<span class="dots"><i></i><i></i><i></i></span><span class="pill-label">Transcribiendo</span>';
+    if (view === 'done') pill.innerHTML = `<span class="pill-check">${check}</span>`;
+    pill.animate?.([{ transform: 'scale(0.92)', opacity: 0.6 }, { transform: 'none', opacity: 1 }], {
+      duration: reduceMotion ? 0 : 180,
+      easing: 'cubic-bezier(.2,.8,.2,1)',
+    });
+  }
+
+  function hidePill() {
+    pill.hidden = true;
+    pill.innerHTML = '';
+  }
+
+  function say(text: string) {
+    status.textContent = text;
+  }
+
+  // Fake voice levels: a slow "syllable" rhythm times an envelope that is
+  // taller in the middle, the same look as the app's bars.
+  function animateBars(t: number) {
+    const els = pill.querySelectorAll<HTMLElement>('.bars.live i');
+    const syllable = 0.45 + 0.55 * Math.abs(Math.sin(t / 170)) * (0.6 + 0.4 * Math.sin(t / 530));
+    els.forEach((el, i) => {
+      const env = 1 - Math.abs(i - 8) / 9;
+      const jitter = 0.75 + 0.25 * Math.sin(t / 90 + i * 1.7);
+      const level = reduceMotion ? 0.5 : syllable * jitter;
+      el.style.transform = `scaleY(${(0.14 + 0.86 * level * env).toFixed(3)})`;
+    });
+    const timer = pill.querySelector('.pill-timer');
+    if (timer) {
+      const s = Math.floor((performance.now() - startedAt) / 1000);
+      timer.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    }
+    if (state === 'recording') frame = requestAnimationFrame(animateBars);
+  }
+
+  function start() {
+    if (state === 'recording' || state === 'transcribing') return;
+    clearTimeout(doneTimer);
+    state = 'recording';
+    handsFree = false;
+    startedAt = performance.now();
+    hint.textContent = '';
+    key.classList.add('pressed');
+    renderPill('ptt');
+    say('Grabando');
+    frame = requestAnimationFrame(animateBars);
+  }
+
+  function goHandsFree() {
+    if (state !== 'recording' || handsFree) return;
+    handsFree = true;
+    renderPill('hands');
+    hint.textContent = 'Manos libres: pulsa ⌥ otra vez, o ✓, para terminar.';
+    say('Manos libres');
+  }
+
+  function cancel(message = '') {
+    if (state !== 'recording') return;
+    cancelAnimationFrame(frame);
+    state = 'idle';
+    key.classList.remove('pressed');
+    hidePill();
+    hint.textContent = message;
+    say(message || 'Descartado');
+  }
+
+  function stop() {
+    if (state !== 'recording') return;
+    const held = performance.now() - startedAt;
+    if (!handsFree && held < TAP_MS) {
+      cancel('Un toque corto no graba: mantén la tecla mientras hablas.');
+      return;
+    }
+    cancelAnimationFrame(frame);
+    key.classList.remove('pressed');
+    state = 'transcribing';
+    renderPill('transcribing');
+    say('Transcribiendo');
+    // Real latency is ~0.6 s for a short sentence; a bit more for long ones.
+    setTimeout(paste, 600 + Math.min(held / 25, 500));
+  }
+
+  function paste() {
+    const placeholder = output.querySelector('.notes-placeholder');
+    placeholder?.remove();
+    output.querySelector('.caret')?.remove();
+    const p = document.createElement('p');
+    p.className = 'pasted';
+    p.textContent = PHRASES[phraseIndex++ % PHRASES.length];
+    const caret = document.createElement('span');
+    caret.className = 'caret';
+    caret.setAttribute('aria-hidden', 'true');
+    p.append(caret);
+    output.append(p);
+    while (output.children.length > 4) output.firstElementChild?.remove();
+    state = 'done';
+    renderPill('done');
+    say('Pegado');
+    doneTimer = window.setTimeout(() => {
+      if (state === 'done') {
+        state = 'idle';
+        hidePill();
+      }
+    }, 900);
+  }
+
+  // Keyboard: right Option, like the app. Only while this section is on screen.
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'AltRight') {
+      if (e.repeat || !inView) return;
+      altDown = true;
+      if (state === 'recording' && handsFree) stop();
+      else start();
+      return;
+    }
+    if (state !== 'recording') return;
+    if (e.key === 'Escape') {
+      cancel('Descartado: no se pega nada.');
+    } else if (e.code === 'Space' && altDown && !handsFree) {
+      e.preventDefault();
+      goHandsFree();
+    } else if (altDown && !handsFree && performance.now() - startedAt < TAP_MS) {
+      // ⌥ + another key early on is a shortcut (⌥2 = @), not dictation.
+      cancel();
+    }
+  });
+
+  document.addEventListener('keyup', (e) => {
+    if (e.code !== 'AltRight') return;
+    altDown = false;
+    if (state === 'recording' && !handsFree) stop();
+  });
+
+  // The on-screen key: press and hold with mouse, finger or keyboard.
+  key.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    key.setPointerCapture(e.pointerId);
+    start();
+  });
+  key.addEventListener('pointerup', () => {
+    if (!handsFree) stop();
+  });
+  key.addEventListener('pointercancel', () => cancel());
+  key.addEventListener('keydown', (e) => {
+    if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
+      e.preventDefault();
+      start();
+    }
+  });
+  key.addEventListener('keyup', (e) => {
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      if (!handsFree) stop();
+    }
+  });
+  key.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  pill.addEventListener('click', (e) => {
+    const act = (e.target as HTMLElement).closest<HTMLElement>('[data-act]')?.dataset.act;
+    if (act === 'stop') stop();
+    if (act === 'cancel') cancel('Descartado: no se pega nada.');
+  });
+</script>
+
+<style>
+  .try {
+    background: var(--paper-2);
+  }
+
+  .try-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(40px, 6vw, 96px);
+    align-items: center;
+  }
+
+  .try-copy .lead {
+    margin-top: 24px;
+  }
+
+  .try-copy .keycap {
+    vertical-align: 2px;
+    height: 28px;
+    min-width: 30px;
+  }
+
+  .try-hints {
+    list-style: none;
+    padding: 0;
+    margin: 28px 0 0;
+    display: grid;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 15.5px;
+  }
+
+  .try-hints li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .try-note {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--hairline);
+    font-size: 14px;
+    color: var(--muted);
+    max-width: 52ch;
+  }
+
+  .try-stage {
+    display: grid;
+    justify-items: center;
+    gap: 18px;
+  }
+
+  .notes {
+    width: 100%;
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .notes-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 44px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--hairline);
+    background: color-mix(in srgb, var(--card) 92%, var(--paper-2));
+  }
+
+  .lights {
+    display: inline-flex;
+    gap: 7px;
+  }
+
+  .lights i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ff5f57;
+  }
+
+  .lights i:nth-child(2) {
+    background: #febc2e;
+  }
+
+  .lights i:nth-child(3) {
+    background: #28c840;
+  }
+
+  .notes-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .notes-body {
+    flex: 1;
+    padding: 22px 24px;
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .notes-placeholder {
+    color: var(--muted);
+  }
+
+  .notes-body :global(.pasted) {
+    animation: pasted 1.4s ease-out;
+    border-radius: 4px;
+  }
+
+  @keyframes pasted {
+    0% {
+      background: rgb(238 90 59 / 0.22);
+    }
+    100% {
+      background: transparent;
+    }
+  }
+
+  .notes-body :global(.caret) {
+    display: inline-block;
+    width: 2px;
+    height: 1.15em;
+    margin-left: 2px;
+    vertical-align: -0.2em;
+    background: var(--accent-text);
+    animation: blink 1.05s steps(1) infinite;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  .try-pill-slot {
+    height: 44px;
+    display: grid;
+    place-items: center;
+    margin-top: -6px;
+  }
+
+  .try-pill[hidden] {
+    display: none;
+  }
+
+  .try-pill :global(.bars.live i) {
+    animation: none;
+    transform: scaleY(0.14);
+    transition: transform 70ms linear;
+  }
+
+  .try-pill :global(button.pill-btn) {
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+  }
+
+  .try-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 22px 12px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--hairline);
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    box-shadow: 0 2px 0 rgb(0 0 0 / 0.08);
+  }
+
+  .try-key:hover {
+    border-color: color-mix(in srgb, var(--ink) 25%, transparent);
+  }
+
+  .try-key.pressed {
+    transform: translateY(1px) scale(0.98);
+    box-shadow: none;
+  }
+
+  .try-keycap {
+    width: 48px;
+    height: 44px;
+    font-size: 20px;
+  }
+
+  .try-key.pressed .try-keycap {
+    background: var(--accent-btn);
+    color: var(--on-accent);
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .try-key-text {
+    display: grid;
+    text-align: left;
+    line-height: 1.25;
+  }
+
+  .try-key-text strong {
+    font-size: 15.5px;
+    font-weight: 600;
+  }
+
+  .try-key-text span {
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+
+  .try-hint {
+    min-height: 1.4em;
+    font-size: 14px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  @media (max-width: 900px) {
+    .try-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

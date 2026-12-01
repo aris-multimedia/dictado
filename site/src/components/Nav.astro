@@ -1,0 +1,136 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import appIcon from '../assets/shots/app-icon.png';
+import { REPO_URL, type Release } from '../lib/release';
+
+interface Props {
+  release: Release;
+}
+const { release } = Astro.props;
+const home = Astro.url.pathname === '/' ? '' : '/';
+const links = [
+  { href: `${home}#como-funciona`, label: 'Cómo funciona' },
+  { href: `${home}#privacidad`, label: 'Privacidad' },
+  { href: '/instalar/', label: 'Instalar' },
+  { href: `${home}#preguntas`, label: 'Preguntas' },
+];
+---
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/" aria-label="Dictado, inicio">
+      <Image src={appIcon} alt="" width={64} height={64} class="brand-icon" loading="eager" />
+      <span>Dictado</span>
+    </a>
+
+    <nav aria-label="Principal">
+      <ul class="nav-links">
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="nav-actions">
+      <a class="nav-gh" href={REPO_URL} aria-label="Código en GitHub">
+        <Icon name="github-logo" size={22} />
+      </a>
+      <a class="btn btn-primary nav-dl" href={release.dmgUrl} data-download>
+        <Icon name="download-simple" size={18} weight="bold" />
+        <span>Descargar</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--paper) 82%, transparent);
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s ease;
+  }
+
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: 68px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    text-decoration: none;
+    font: 400 28px/1 var(--serif);
+  }
+
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    margin: -3px;
+  }
+
+  nav {
+    margin-left: auto;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 4px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .nav-links a {
+    display: block;
+    padding: 8px 12px;
+    border-radius: 999px;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .nav-links a:hover {
+    background: var(--hover);
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-gh {
+    display: inline-flex;
+    padding: 9px;
+    border-radius: 999px;
+    color: var(--ink);
+  }
+
+  .nav-gh:hover {
+    background: var(--hover);
+  }
+
+  .nav-dl {
+    min-height: 40px;
+    padding: 8px 18px;
+    font-size: 15px;
+  }
+
+  @media (max-width: 860px) {
+    nav {
+      display: none;
+    }
+
+    .nav-actions {
+      margin-left: auto;
+    }
+  }
+</style>

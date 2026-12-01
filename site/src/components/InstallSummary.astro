@@ -1,0 +1,190 @@
+---
+import Icon from './Icon.astro';
+import { formatSize, type Release } from '../lib/release';
+
+interface Props {
+  release: Release;
+}
+const { release } = Astro.props;
+---
+<section id="instalar" class="section install" aria-labelledby="install-title">
+  <div class="wrap">
+    <div class="install-head reveal">
+      <h2 id="install-title">Instalada en cinco minutos.</h2>
+      <p class="lead">
+        Son cuatro pasos. El único raro es el tercero, y se hace una sola vez.
+      </p>
+    </div>
+
+    <ol class="install-steps">
+      <li class="reveal">
+        <span class="n" aria-hidden="true">1</span>
+        <h3>Descarga</h3>
+        <p class="muted">
+          El archivo <code>Dictado-{release.version}.dmg</code> ({formatSize(release.dmgSizeMB)}).
+        </p>
+        <a class="step-link" href={release.dmgUrl} data-download>
+          <Icon name="download-simple" size={16} weight="bold" /> Descargar
+        </a>
+      </li>
+      <li class="reveal" style="transition-delay:70ms">
+        <span class="n" aria-hidden="true">2</span>
+        <h3>Arrastra a Aplicaciones</h3>
+        <p class="muted">Abre el <code>.dmg</code> y arrastra Dictado a la carpeta Aplicaciones, como cualquier app.</p>
+      </li>
+      <li class="reveal" style="transition-delay:140ms">
+        <span class="n" aria-hidden="true">3</span>
+        <h3>Ábrela la primera vez</h3>
+        <p class="muted">
+          macOS avisará de que no puede verificar al desarrollador. Ve a <strong>Ajustes del Sistema → Privacidad y
+          seguridad</strong> y pulsa <strong>Abrir igualmente</strong>.
+        </p>
+      </li>
+      <li class="reveal" style="transition-delay:210ms">
+        <span class="n" aria-hidden="true">4</span>
+        <h3>Da dos permisos</h3>
+        <p class="muted">
+          <strong>Micrófono</strong>, para oírte, y <strong>Accesibilidad</strong>, para el atajo y para pegar. Después
+          descarga el modelo y lo prepara: unos 2 minutos, solo esta vez.
+        </p>
+      </li>
+    </ol>
+
+    <div class="install-foot reveal">
+      <div class="why">
+        <Icon name="seal-question" size={36} weight="light" class="why-icon" />
+        <div>
+          <h3>¿Por qué el aviso del paso 3?</h3>
+          <p class="muted">
+            Apple cobra 99 $ al año por certificar las apps que se distribuyen fuera de la App Store. Dictado es gratis y
+            no lo paga. A cambio, su código es público: puedes revisarlo o compilarlo tú mismo.
+          </p>
+        </div>
+      </div>
+      <div class="reqs">
+        <h3>Necesitas</h3>
+        <ul class="muted">
+          <li>Un Mac con chip Apple (M1 o posterior)</li>
+          <li>macOS 14 Sonoma o posterior</li>
+          <li>1,5 GB libres para la app y el modelo</li>
+          <li>Internet solo la primera vez</li>
+        </ul>
+      </div>
+      <a class="btn btn-quiet" href="/instalar/">
+        Guía completa, con soluciones <Icon name="arrow-right" size={18} />
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .install-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px 64px;
+    align-items: end;
+  }
+
+  .install-steps {
+    list-style: none;
+    margin: clamp(48px, 6vw, 80px) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .install-steps li {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    padding: 28px;
+    border-radius: var(--radius);
+    background: var(--card);
+    border: 1px solid var(--hairline);
+  }
+
+  .n {
+    font: 400 56px/1 var(--serif);
+    color: var(--coral);
+    margin-bottom: 8px;
+  }
+
+  .install-steps p {
+    font-size: 15.5px;
+  }
+
+  .install-steps strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .step-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .install-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+    gap: 32px 56px;
+    align-items: start;
+    margin-top: 48px;
+    padding-top: 40px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .why {
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 18px;
+  }
+
+  .why :global(.why-icon) {
+    color: var(--coral);
+  }
+
+  .why h3,
+  .reqs h3 {
+    font-size: 17px;
+    margin-bottom: 6px;
+  }
+
+  .why p,
+  .reqs ul {
+    font-size: 15.5px;
+  }
+
+  .reqs ul {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 4px;
+  }
+
+  @media (max-width: 1100px) {
+    .install-steps {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .install-foot {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .install-foot .btn {
+      justify-self: start;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .install-head,
+    .install-steps,
+    .install-foot {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

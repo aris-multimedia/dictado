@@ -1,0 +1,143 @@
+---
+import { REPO_URL } from '../lib/release';
+
+const faqs = [
+  {
+    q: '¿Es gratis de verdad?',
+    a: `Sí. No hay versión de pago, ni anuncios, ni cuenta. Es un proyecto personal de código abierto con licencia MIT: puedes usarlo, copiarlo y modificarlo.`,
+  },
+  {
+    q: '¿Por qué macOS dice que no puede verificar al desarrollador?',
+    a: `Porque la app no está notarizada: es un trámite de Apple que cuesta 99 $ al año. El código está publicado en <a href="${REPO_URL}">GitHub</a>, así que puedes revisarlo o compilarla tú. El aviso solo sale la primera vez.`,
+  },
+  {
+    q: '¿Funciona sin internet?',
+    a: 'Sí. Solo necesita conexión la primera vez, para descargar el modelo de voz (632 MB) desde Hugging Face. Después puedes dictar en modo avión.',
+  },
+  {
+    q: '¿En qué idiomas funciona?',
+    a: 'Whisper reconoce casi cien idiomas y detecta solo cuál hablas, sin que tengas que elegirlo. Está probado a fondo en castellano, catalán e inglés, incluso mezclados en la misma frase.',
+  },
+  {
+    q: '¿Funciona en un Mac con procesador Intel?',
+    a: 'No. Necesita el Neural Engine de los chips de Apple (M1 o posterior) para transcribir en menos de un segundo.',
+  },
+  {
+    q: '¿Hay versión para Windows, iPhone o Android?',
+    a: 'De momento solo para Mac.',
+  },
+  {
+    q: '¿Puedo cambiar la tecla del atajo?',
+    a: 'En esta versión el atajo es fijo: la tecla Opción de la derecha. Se eligió porque casi nadie la usa sola y no choca con otros atajos. Si pulsas otra tecla en los primeros 300 ms (por ejemplo ⌥2 para escribir @), Dictado entiende que es una combinación y no graba.',
+  },
+  {
+    q: '¿Dónde se guardan mis dictados?',
+    a: 'En una base de datos de tu Mac (<code>~/Library/Application Support/Dictado/history.sqlite</code>) que solo tu usuario puede leer. Puedes borrar el historial entero desde Ajustes.',
+  },
+  {
+    q: 'Ya uso Wispr Flow u otra app de dictado. ¿Chocan?',
+    a: 'Solo si las dos usan la misma tecla. Cambia el atajo de la otra app o ciérrala mientras usas Dictado.',
+  },
+  {
+    q: '¿Cómo la desinstalo?',
+    a: 'Sal de Dictado desde su menú, borra la app de Aplicaciones y la carpeta <code>~/Library/Application Support/Dictado</code>, que guarda el modelo y el historial. <a href="/instalar/#desinstalar">Paso a paso</a>.',
+  },
+];
+---
+<section id="preguntas" class="section faq" aria-labelledby="faq-title">
+  <div class="wrap faq-grid">
+    <div class="faq-head reveal">
+      <h2 id="faq-title">Preguntas frecuentes.</h2>
+      <p class="lead">
+        ¿Algo que no esté aquí? <a href={`${REPO_URL}/issues`}>Pregunta en GitHub</a>.
+      </p>
+    </div>
+
+    <div class="faq-list reveal">
+      {faqs.map((f) => (
+        <details>
+          <summary>{f.q}</summary>
+          <p class="muted" set:html={f.a} />
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: 40px clamp(48px, 7vw, 112px);
+    align-items: start;
+  }
+
+  .faq-head {
+    position: sticky;
+    top: 110px;
+  }
+
+  .faq-head .lead {
+    margin-top: 20px;
+  }
+
+  .faq-list {
+    border-top: 1px solid var(--hairline);
+  }
+
+  details {
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 22px 0;
+    cursor: pointer;
+    list-style: none;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: '';
+    flex: none;
+    width: 12px;
+    height: 12px;
+    border-right: 2px solid var(--muted);
+    border-bottom: 2px solid var(--muted);
+    transform: rotate(45deg) translate(-3px, -3px);
+    transition: transform 0.2s ease;
+  }
+
+  details[open] summary::after {
+    transform: rotate(225deg) translate(-3px, -3px);
+  }
+
+  summary:hover {
+    color: var(--accent-text);
+  }
+
+  details p {
+    padding: 0 40px 24px 0;
+    font-size: 16px;
+    max-width: 68ch;
+  }
+
+  @media (max-width: 900px) {
+    .faq-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .faq-head {
+      position: static;
+    }
+  }
+</style>

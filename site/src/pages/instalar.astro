@@ -1,0 +1,425 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { getRelease, formatSize, REPO_URL } from '../lib/release';
+
+const release = await getRelease();
+const toc = [
+  ['requisitos', 'Requisitos'],
+  ['descargar', '1. Descargar'],
+  ['instalar', '2. Instalar'],
+  ['abrir', '3. Abrir la primera vez'],
+  ['permisos', '4. Dar permisos'],
+  ['modelo', '5. Esperar al modelo'],
+  ['dictar', '6. Dictar'],
+  ['problemas', 'Problemas frecuentes'],
+  ['actualizar', 'Actualizar'],
+  ['desinstalar', 'Desinstalar'],
+  ['compilar', 'Compilar desde el código'],
+];
+---
+<Base
+  title="Instalar Dictado · Guía paso a paso"
+  description="Cómo descargar, instalar y empezar a usar Dictado en tu Mac: el aviso de la primera vez, los permisos, el modelo de voz y soluciones a problemas frecuentes."
+>
+  <div class="wrap doc">
+    <header class="doc-head">
+      <p class="crumb"><a href="/">Dictado</a> <span aria-hidden="true">/</span> Instalar</p>
+      <h1>Instalar Dictado</h1>
+      <p class="lead">
+        Cinco minutos y un par de permisos. Esta guía cubre también el aviso de seguridad de la primera vez y qué hacer si
+        algo no funciona.
+      </p>
+      <a class="btn btn-primary" href={release.dmgUrl} data-download>
+        <Icon name="download-simple" size={18} weight="bold" /> Descargar Dictado {release.version} · {formatSize(release.dmgSizeMB)}
+      </a>
+    </header>
+
+    <div class="doc-grid">
+      <nav class="toc" aria-label="En esta página">
+        <p class="toc-title">En esta página</p>
+        <ol>
+          {toc.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}
+        </ol>
+      </nav>
+
+      <article class="prose">
+        <section id="requisitos">
+          <h2>Requisitos</h2>
+          <ul>
+            <li>Mac con chip Apple: M1 o posterior. No funciona en Mac con Intel.</li>
+            <li>macOS 14 Sonoma o posterior.</li>
+            <li>Unos 1,5 GB libres: la app y el modelo de voz.</li>
+            <li>Conexión a internet solo la primera vez, para descargar el modelo.</li>
+          </ul>
+        </section>
+
+        <section id="descargar">
+          <h2>1. Descargar</h2>
+          <p>
+            Descarga <a href={release.dmgUrl} data-download><code>Dictado-{release.version}.dmg</code></a> desde la{' '}
+            <a href={release.pageUrl}>página de la versión en GitHub</a>.
+          </p>
+          <p>
+            Opcional: comprueba que el archivo no se ha alterado. Descarga también{' '}
+            {release.sha256Url ? <a href={release.sha256Url}>su huella <code>.sha256</code></a> : 'su huella .sha256'}, ponla en la
+            misma carpeta y ejecuta en el Terminal:
+          </p>
+          <pre><code>cd ~/Downloads
+shasum -a 256 -c Dictado-{release.version}.dmg.sha256</code></pre>
+          <p>Si responde <code>OK</code>, el archivo es exactamente el publicado.</p>
+        </section>
+
+        <section id="instalar">
+          <h2>2. Instalar</h2>
+          <p>Abre el <code>.dmg</code> y arrastra <strong>Dictado</strong> a la carpeta <strong>Aplicaciones</strong>. Después puedes expulsar el disco y borrar el <code>.dmg</code>.</p>
+        </section>
+
+        <section id="abrir">
+          <h2>3. Abrir la primera vez</h2>
+          <p>
+            Dictado es gratuita y no está notarizada por Apple, un trámite que cuesta 99 $ al año. Por eso macOS la bloquea
+            la primera vez que la abres:
+          </p>
+          <ol>
+            <li>Abre Dictado desde Aplicaciones. Aparecerá un aviso de que no se puede verificar el desarrollador. Pulsa <strong>Aceptar</strong> (o <strong>Hecho</strong>).</li>
+            <li>Ve a <strong>Ajustes del Sistema → Privacidad y seguridad</strong>.</li>
+            <li>Baja hasta el mensaje <em>«Se ha bloqueado “Dictado”…»</em> y pulsa <strong>Abrir igualmente</strong>.</li>
+            <li>Confirma con tu contraseña o con Touch ID.</li>
+          </ol>
+          <p class="note">
+            Solo hace falta una vez. Si prefieres no fiarte de un binario, el código está en{' '}
+            <a href={REPO_URL}>GitHub</a> y puedes <a href="#compilar">compilarla tú</a>.
+          </p>
+        </section>
+
+        <section id="permisos">
+          <h2>4. Dar permisos</h2>
+          <p>Dictado pide dos permisos, y no usa ningún otro (ni red, ni cámara, ni tus archivos):</p>
+          <div class="table">
+            <table>
+              <thead><tr><th scope="col">Permiso</th><th scope="col">Para qué</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Micrófono</strong></td><td>Grabar lo que dictas. El audio se procesa en tu Mac y no se guarda.</td></tr>
+                <tr><td><strong>Accesibilidad</strong></td><td>Detectar la tecla ⌥ derecha desde cualquier app y pegar el texto.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>El del micrófono aparece como una ventana: pulsa <strong>Permitir</strong>.</p>
+          <p>
+            El de Accesibilidad hay que activarlo a mano en <strong>Ajustes del Sistema → Privacidad y seguridad →
+            Accesibilidad</strong>. En las versiones recientes de macOS ese apartado se llama <strong>Control de dispositivos
+            y acceso a datos</strong>. También puedes llegar desde el menú de Dictado (el icono de onda de la barra de menús),
+            con <em>Activar Accesibilidad…</em>. La app lo detecta sola en unos segundos, sin reiniciarla.
+          </p>
+          <p>Dictado se abre sola al iniciar sesión. Si no lo quieres, desactívalo en <strong>Ajustes</strong>, dentro de la propia app.</p>
+        </section>
+
+        <section id="modelo">
+          <h2>5. Esperar al modelo (solo la primera vez)</h2>
+          <p>En la barra de menús aparece un reloj de arena. Mientras tanto, Dictado:</p>
+          <ol>
+            <li>Descarga el modelo de transcripción, Whisper large-v3 turbo (632 MB), desde Hugging Face.</li>
+            <li>Lo prepara para el Neural Engine de tu Mac. Tarda unos 2 minutos y macOS lo guarda para la próxima vez.</li>
+          </ol>
+          <p>Cuando el icono cambia a una onda, está lista. Las siguientes veces arranca en unos segundos y funciona sin internet.</p>
+        </section>
+
+        <section id="dictar">
+          <h2>6. Dictar</h2>
+          <div class="table">
+            <table>
+              <thead><tr><th scope="col">Gesto</th><th scope="col">Qué hace</th></tr></thead>
+              <tbody>
+                <tr><td><kbd class="keycap">⌥</kbd> derecha, mantener</td><td>Graba mientras la mantienes. Al soltar, pega el texto.</td></tr>
+                <tr><td><span class="keys"><kbd class="keycap">⌥</kbd><span class="plus">+</span><kbd class="keycap word">espacio</kbd></span></td><td>Manos libres. Graba hasta que pulses ⌥ derecha otra vez o el ✓ de la píldora.</td></tr>
+                <tr><td><kbd class="keycap word">esc</kbd></td><td>Descarta la grabación. No se pega ni se guarda nada.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            El texto aparece donde esté el cursor y queda también en el portapapeles, por si lo quieres pegar en otro sitio.
+            Todos tus dictados quedan en la ventana de Dictado (ábrela desde el menú o desde Aplicaciones), con buscador.
+          </p>
+        </section>
+
+        <section id="problemas">
+          <h2>Problemas frecuentes</h2>
+          <dl class="issues">
+            <div>
+              <dt>Pulso ⌥ y no pasa nada</dt>
+              <dd>Revisa que Dictado esté activado en <em>Accesibilidad</em> (o <em>Control de dispositivos y acceso a datos</em>). Si ya lo estaba, quítalo de la lista con el botón <strong>−</strong>, vuelve a abrir Dictado y actívalo de nuevo.</dd>
+            </div>
+            <div>
+              <dt>Sale la píldora pero no escribe nada</dt>
+              <dd>Falta el permiso de micrófono: <em>Ajustes del Sistema → Privacidad y seguridad → Micrófono</em> y activa Dictado.</dd>
+            </div>
+            <div>
+              <dt>La primera vez tarda mucho</dt>
+              <dd>Es normal: está descargando y preparando el modelo. Pasa una sola vez y suele tardar unos 2 minutos más la descarga.</dd>
+            </div>
+            <div>
+              <dt>Choca con otra app de dictado</dt>
+              <dd>Si usas Wispr Flow u otra app con ⌥ como atajo, cambia su atajo o ciérrala.</dd>
+            </div>
+            <div>
+              <dt>⌥ + una tecla escribe algo raro</dt>
+              <dd>No debería: si pulsas otra tecla en los primeros 300 ms, Dictado entiende que es una combinación (como ⌥2 = @) y no graba. Si te pasa, <a href={`${REPO_URL}/issues`}>avísame en GitHub</a>.</dd>
+            </div>
+            <div>
+              <dt>Ha escrito una frase que no he dicho</dt>
+              <dd>Whisper a veces se inventa frases con silencio o ruido («Gracias por ver el vídeo»). Dictado filtra las conocidas y no envía audio sin voz, pero si ves otra, cuéntamelo.</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section id="actualizar">
+          <h2>Actualizar</h2>
+          <p>
+            Descarga la versión nueva desde <a href={`${REPO_URL}/releases`}>GitHub</a> y sustituye la app en Aplicaciones.
+            El historial y el modelo se conservan. Si después el atajo no responde, vuelve a activar Dictado en
+            Accesibilidad como en el paso 4.
+          </p>
+        </section>
+
+        <section id="desinstalar">
+          <h2>Desinstalar</h2>
+          <ol>
+            <li>Sal de Dictado desde su menú en la barra de menús.</li>
+            <li>Borra <code>Dictado.app</code> de Aplicaciones.</li>
+            <li>Borra sus datos, el modelo y el historial: en el Finder, <strong>Ir → Ir a la carpeta…</strong> y escribe <code>~/Library/Application Support/Dictado</code>.</li>
+            <li>Opcional: quítala de la lista de <em>Accesibilidad</em> y de <em>Micrófono</em> en Ajustes del Sistema.</li>
+          </ol>
+        </section>
+
+        <section id="compilar">
+          <h2>Compilar desde el código</h2>
+          <p>Si prefieres no instalar un binario descargado, compílala tú. Necesitas Xcode 16 o posterior.</p>
+          <pre><code>git clone {REPO_URL}.git
+cd dictado
+./scripts/setup-signing.sh   # una vez: certificado local para conservar los permisos
+swift test                   # tests
+./scripts/build-app.sh       # genera build/Dictado.app
+open build/Dictado.app</code></pre>
+          <p>Más detalles, la arquitectura y las decisiones técnicas en el <a href={REPO_URL}>README del repositorio</a>.</p>
+        </section>
+      </article>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .doc {
+    padding-block: clamp(40px, 6vw, 80px) clamp(80px, 10vw, 140px);
+  }
+
+  .doc-head {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+    max-width: 860px;
+  }
+
+  .crumb {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .crumb a {
+    color: var(--muted);
+  }
+
+  .doc-head h1 {
+    font-size: clamp(48px, 6vw, 84px);
+  }
+
+  .doc-grid {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: clamp(40px, 6vw, 96px);
+    margin-top: clamp(48px, 6vw, 80px);
+    padding-top: 40px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .toc {
+    position: sticky;
+    top: 100px;
+    align-self: start;
+  }
+
+  .toc-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2px;
+  }
+
+  .toc a {
+    display: block;
+    padding: 6px 10px;
+    margin-left: -10px;
+    border-radius: 8px;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 14.5px;
+  }
+
+  .toc a:hover {
+    background: var(--hover);
+  }
+
+  .prose {
+    max-width: var(--text-max);
+  }
+
+  .prose section + section {
+    margin-top: 64px;
+  }
+
+  .prose h2 {
+    font-size: clamp(34px, 3.4vw, 44px);
+    margin-bottom: 20px;
+  }
+
+  .prose p,
+  .prose li {
+    font-size: 17px;
+  }
+
+  .prose p + p,
+  .prose p + ol,
+  .prose ol + p,
+  .prose p + .table,
+  .prose .table + p,
+  .prose p + pre,
+  .prose pre + p {
+    margin-top: 16px;
+  }
+
+  .prose ul,
+  .prose ol {
+    margin: 0;
+    padding-left: 22px;
+    display: grid;
+    gap: 8px;
+  }
+
+  .prose li::marker {
+    color: var(--muted);
+  }
+
+  .prose strong {
+    font-weight: 600;
+  }
+
+  .note {
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: var(--paper-2);
+    font-size: 15.5px !important;
+  }
+
+  pre {
+    margin: 0;
+    padding: 18px 20px;
+    border-radius: 12px;
+    background: var(--band);
+    color: var(--band-ink);
+    overflow-x: auto;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  pre code {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  .table {
+    overflow-x: auto;
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    background: var(--card);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15.5px;
+  }
+
+  th,
+  td {
+    text-align: left;
+    padding: 14px 18px;
+    vertical-align: top;
+  }
+
+  th {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  tr + tr td {
+    border-top: 1px solid var(--hairline);
+  }
+
+  td:first-child {
+    white-space: nowrap;
+  }
+
+  .issues {
+    margin: 0;
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .issues div {
+    padding: 20px 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .issues dt {
+    font-weight: 600;
+    font-size: 17px;
+    margin-bottom: 6px;
+  }
+
+  .issues dd {
+    margin: 0;
+    color: var(--muted);
+    font-size: 16px;
+  }
+
+  @media (max-width: 900px) {
+    .doc-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .toc {
+      position: static;
+      padding: 20px;
+      border-radius: 12px;
+      background: var(--paper-2);
+    }
+
+    td:first-child {
+      white-space: normal;
+    }
+  }
+</style>

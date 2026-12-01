@@ -1,0 +1,150 @@
+---
+import Icon from './Icon.astro';
+import Wave from './Wave.astro';
+import { REPO_URL } from '../lib/release';
+
+const points = [
+  {
+    icon: 'wifi-slash',
+    title: 'Funciona sin internet',
+    text: 'Solo se conecta una vez, para descargar el modelo de voz. A partir de ahí puedes dictar en modo avión.',
+  },
+  {
+    icon: 'microphone-slash',
+    title: 'El audio no se guarda',
+    text: 'Se graba en memoria, se transcribe y se descarta. No hay archivos de audio en ninguna parte.',
+  },
+  {
+    icon: 'user-circle-dashed',
+    title: 'Sin cuenta ni suscripción',
+    text: 'No hay registro, ni periodo de prueba, ni versión de pago. Descargas y dictas.',
+  },
+  {
+    icon: 'hard-drives',
+    title: 'El historial es tuyo',
+    text: 'Se guarda en una base de datos de tu Mac que solo tu usuario puede leer. Lo borras con un clic.',
+  },
+  {
+    icon: 'eye-slash',
+    title: 'Nadie mira',
+    text: 'Ni la app ni esta web usan analítica, cookies o rastreadores.',
+  },
+  {
+    icon: 'code',
+    title: 'Puedes comprobarlo',
+    text: 'El código es abierto. Cada decisión técnica está documentada y explicada en el repositorio.',
+    link: { href: REPO_URL, label: 'Ver el código' },
+  },
+];
+---
+<section id="privacidad" class="privacy" aria-labelledby="privacy-title">
+  <Wave class="privacy-mark" />
+  <div class="wrap privacy-inner">
+    <div class="privacy-head reveal">
+      <h2 id="privacy-title">Lo que dices no sale de tu Mac.</h2>
+      <p class="lead">
+        Muchas apps de dictado envían tu voz a un servidor para transcribirla. Dictado lo hace en el propio ordenador:
+        no hay servidor al que enviarla.
+      </p>
+    </div>
+
+    <ul class="points">
+      {points.map((p, i) => (
+        <li class="point reveal" style={`transition-delay:${(i % 3) * 70}ms`}>
+          <Icon name={p.icon} size={44} weight="light" class="point-icon" />
+          <h3>{p.title}</h3>
+          <p>{p.text}</p>
+          {p.link && (
+            <a class="point-link" href={p.link.href}>
+              {p.link.label} <Icon name="arrow-up-right" size={16} />
+            </a>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .privacy {
+    position: relative;
+    overflow: hidden;
+    background: var(--band);
+    color: var(--band-ink);
+    padding-block: clamp(88px, 12vw, 168px);
+  }
+
+  .privacy :global(.privacy-mark) {
+    position: absolute;
+    right: -6%;
+    top: 50%;
+    width: min(62vw, 860px);
+    transform: translateY(-50%);
+    color: var(--band-ink);
+    opacity: 0.045;
+    pointer-events: none;
+  }
+
+  .privacy-inner {
+    position: relative;
+  }
+
+  .privacy-head {
+    max-width: 860px;
+  }
+
+  .privacy .lead {
+    color: var(--band-muted);
+    margin-top: 24px;
+  }
+
+  .points {
+    list-style: none;
+    margin: clamp(56px, 7vw, 96px) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 56px 48px;
+  }
+
+  .point :global(.point-icon) {
+    color: var(--coral);
+    margin-bottom: 20px;
+  }
+
+  .point h3 {
+    margin-bottom: 8px;
+  }
+
+  .point p {
+    color: var(--band-muted);
+    font-size: 15.5px;
+    max-width: 38ch;
+  }
+
+  .point-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 12px;
+    color: var(--band-ink);
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .point-link:hover {
+    color: #ee5a3b;
+  }
+
+  @media (max-width: 960px) {
+    .points {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .points {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
