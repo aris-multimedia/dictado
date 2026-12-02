@@ -202,7 +202,7 @@ Un modelo de 4B en local no llega al nivel de Wispr Flow, que reescribe con un m
 
 - **La app pasa de ~5 MB a 57 MB**, por MLX y sus shaders de Metal. El modelo no va dentro: se descarga aparte.
 - **Para compilar hace falta el Metal Toolchain de Xcode** (`xcodebuild -downloadComponent MetalToolchain`). Sin él, el script de compilación se detiene con un mensaje claro.
-- **La integración continua pasa a `macos-26`**: `mlx-swift-lm` requiere Swift 6.2.
+- **La integración continua pasa a la imagen `xcode-27` de GitHub.** `mlx-swift-lm` requiere Swift 6.2, y además el SwiftPM de Xcode 26 no compila los shaders de Metal de MLX (se probó: la app se quedaba sin `default.metallib`); el de Xcode 27 sí.
 - **La espera al soltar sube ~1,2 s** con el editor activado, porque el último trozo se transcribe y se edita. Se puede desactivar en Ajustes.
 - **Pendiente:**
   - las palabras clave, porque el verificador ya admite la lista;

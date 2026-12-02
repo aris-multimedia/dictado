@@ -10,8 +10,8 @@ permissions:
 
 jobs:
   test:
-    # Swift 6.2+ (mlx-swift-lm) and the macOS 26 SDK (Foundation Models).
-    runs-on: macos-26
+    # Xcode 27: its SwiftPM compiles MLX's Metal shaders (Xcode 26's does not).
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v5
       - name: Swift version
