@@ -94,19 +94,20 @@ actor Transcriber {
     /// across segments (ADR 0012).
     func transcribe(_ samples: [Float], context: String? = nil) async throws -> Output {
         guard let pipe else { throw TranscriberError.notReady }
-        let promptTokens = context.flatMap { promptTokens(for: $0, tokenizer: pipe.tokenizer) }
+        var prompt: [Int]?
+        if let context { prompt = promptTokens(for: context, tokenizer: pipe.tokenizer) }
         let options = DecodingOptions(
             task: .transcribe,
             language: nil,              // auto-detect: Spanish, Catalan and English mixed
             temperature: 0,
-            usePrefillPrompt: promptTokens != nil,
+            usePrefillPrompt: prompt != nil,
             detectLanguage: true,
             skipSpecialTokens: true,
             withoutTimestamps: true,
-            promptTokens: promptTokens,
+            promptTokens: prompt,
             chunkingStrategy: .vad)     // long audio is split at pauses
         let results = try await pipe.transcribe(audioArray: samples, decodeOptions: options)
-        let text = results.map(\.text).joined(separator: " ")
+        let text = results.map { $0.text }.joined(separator: " ")
         return Output(text: text, language: results.first?.language)
     }
 

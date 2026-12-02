@@ -4,6 +4,8 @@
 
 Material en bruto para redactar la página pública del proyecto y la explicación de 3 minutos. Se va ampliando en cada sesión.
 
+**Para actualizar el portfolio (v0.2):** [PROMPT-PORTFOLIO.md](PROMPT-PORTFOLIO.md) tiene el texto listo para pasárselo a quien mantiene el portfolio. Incluye qué ha cambiado, las cifras, la historia, los enlaces y la lista de recursos. Las capturas de la v0.2, en oscuro y en claro, están en [img/v0.2/](img/v0.2/). El vídeo es [video/demo.mp4](video/demo.mp4).
+
 ## Imágenes (`img/`)
 
 Todas se generan con `scripts/render-assets.sh` a partir de las vistas SwiftUI reales de la app, con datos ficticios. Si cambia el diseño, se regeneran con un comando y siguen siendo fieles.
