@@ -1,0 +1,30 @@
+{"output":"Me voy al supermercado porque quiero hacer un pastel, así que tengo que comprar:\n- huevos\n- harina\n- azúcar\n- cacao\n- nata","id":"es_lista_compra","ms":1281}
+{"output":"Quedamos el miércoles a las cinco en la cafetería de siempre.","id":"es_correccion","ms":887}
+{"output":"Lo que quiero es que revises el componente del historial y añadas un test para comprobar que las fechas se guardan bien.","id":"es_muletillas_prompt","ms":1161}
+{"output":"Crea una función en Swift que lea el archivo de configuración y, si no existe, devuelva los valores por defecto.","id":"es_sin_cambios","ms":1081}
+{"output":"Gracias.","id":"es_corto","ms":515}
+{"output":"Cuando digo «ah, no, perdona», quítalo del texto final.","id":"es_cita_correccion","ms":851}
+{"output":"Para la semana que viene propongo tres cosas:\n\n- Transcribir mientras se habla.\n- Separar el texto en párrafos usando las pausas.\n- Preparar una batería de pruebas con dictados reales.","id":"es_pasos","ms":1701}
+{"output":"Hola, Marta, buenos días. Te escribo para confirmar la reunión del jueves a las diez.\n\nSi puedes, trae el presupuesto actualizado, que el cliente seguro que pregunta por los plazos. Un abrazo, Pablo.","id":"es_email","ms":1625}
+{"output":"Lo primero es que la web ya está publicada y funciona bien en el móvil. Las capturas se ven nítidas y el vídeo carga rápido. Por otro lado, el viernes tengo dentista a las nueve, así que llegaré un poco más tarde a la oficina.","id":"es_cambio_tema","ms":1877}
+{"output":"Quiero que la ventana se abra en la sección de ajustes cuando pulse comando Coma.","id":"es_repeticion","ms":1018}
+{"output":"Hostia, qué rápido va esto, de verdad que me ha sorprendido.","id":"es_palabrota_enfasis","ms":902}
+{"output":"Y entonces el cliente me dijo, literalmente, que el informe era una mierda y que lo rehiciéramos.","id":"es_palabrota_cita","ms":1948}
+{"output":"Bon dia. Us escric per confirmar que dijous farem la presentació a la universitat. Porteu l'ordinador carregat.","id":"ca_muletillas","ms":1138}
+{"output":"Ens veiem a les set, a la plaça.","id":"ca_correccio","ms":728}
+{"output":"Per al sopar necessitem:\n- tomàquets\n- ceba\n- all\n- oli d'oliva","id":"ca_llista","ms":1033}
+{"output":"So, um, basically, I want you to refactor the audio recorder, you know, so that it converts the input to 16 kHz mono before sending it to the model.","id":"en_fillers","ms":2435}
+{"output":"The release needs:\n- updated docs\n- a changelog\n- a signed build","id":"en_list","ms":1544}
+{"output":"Let's meet on Tuesday, at the usual place.","id":"en_correction","ms":699}
+{"output":"Haz un commit con el mensaje \"fix hotkey state machine\" y luego haz push a la rama main.","id":"mezcla_commit","ms":1011}
+{"output":"Lo único que costaría dinero es notarizar la aplicación con Apple, que son 99 dólares al año, y por ahora no compensa.","id":"es_numeros","ms":1184}
+{"output":"¿Has visto el correo de Laura? O sea, el que mandó ayer sobre los plazos.","id":"es_pregunta","ms":925}
+{"output":"Claro. La cosa es que necesitamos un modelo que no se invente frases. Que lo único que haga sea entender el contexto y quitar las muletillas. Luego, otra cosa que me parecería interesante es guardar palabras clave, porque hay nombres propios que el audio no pilla. Pero eso lo dejamos para después.","id":"es_ideas_parrafos","ms":2021}
+{"output":"Mañana tengo que:\n- llamar al taller\n- mandar las fotos del presupuesto\n- revisar el viaje\n- contestar a Pablo","id":"es_tareas","ms":1124}
+{"output":"Compra pan y leche cuando vuelvas.","id":"es_dos_cosas","ms":693}
+{"output":"Compra:\n- huevos\n- harina\n- leche\n\nLuego te llamo para lo del sábado.","id":"es_lista_y_frase","ms":1370}
+{"output":"Nada, que ya he terminado la primera versión del informe.","id":"es_arranque","ms":758}
+{"output":"El presupuesto total es de 3.500 euros, IVA incluido.","id":"es_correccion_cifra","ms":873}
+{"output":"Añade un endpoint en la API que devuelva el health check, o sea, un simple OK con el status 200.","id":"es_tecnico","ms":1114}
+{"output":"Molt bé, doncs ho deixem així. Y mañana, te paso el enlace del documento.","id":"ca_es_mezcla","ms":998}
+{"output":"Te confirmo que el envío salió ayer por la tarde. El número de seguimiento es el que te mandé por mensaje y debería llegar el lunes.","id":"es_limpio_email","ms":1144}

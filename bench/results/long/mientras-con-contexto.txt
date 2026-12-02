@@ -1,0 +1,48 @@
+### es_dictado_largo.wav	audio 108.9 s	segments 5	tail 19.7 s	wait 2108 ms	es
+Te cuento cómo va el proyecto esta semana. El lunes terminamos la primera versión de la aplicación y la probamos con tres personas del equipo. En general les gustó mucho, sobre todo la velocidad, pero salieron varios detalles que conviene arreglar antes de enseñarla fuera. El más importante es que la ventana tarda en abrirse la primera vez, porque el modelo todavía se está preparando y no se explica bien qué está pasando.
+
+El segundo tema es la instalación. Dos de las tres personas se quedaron bloqueadas con el aviso de seguridad de macOS y no sabían dónde estaba el botón para abrirla igualmente. Habría que poner capturas de pantalla en la guía y, si se puede, un enlace directo a los ajustes del sistema desde la propia aplicación. También pidieron que el icono de la barra de menús cambie de color mientras se graba, para saber si está escuchando.
+
+Sobre los costes, de momento seguimos en cero. La web está en el plan gratuito de Vercell, el código en GitHub y el modelo se descarga de WinkFace sin pagar nada. Lo único que costaría dinero es notarizar la aplicación con Apple, que son 99 dólares al año, y por ahora no compensa. Si el número de descargas crece, lo volvemos a hablar en enero.
+
+Para la semana que viene propongo tres cosas. Primero, transcribir mientras se habla, para que los dictados largos no tarden tanto. Segundo, separar el texto en párrafos usando las pausas. Y tercero, preparar una batería de pruebas con dictados reales, con su resultado esperado, para poder medir cualquier cambio antes de publicarlo. Si os parece bien, empiezo el lunes por la primera y os enseño los números el miércoles.
+
+Por último, un recordatorio. El viernes es la reunión con el cliente de Barcelona, a las 10 de la mañana en su oficina. Llevad el portátil cargado y la demo preparada sin conexión, por si falla la red. Y acordaos de revisar el presupuesto que mandamos la semana pasada, porque seguramente preguntarán por los plazos de la segunda fase.
+### mezcla_larga.wav	audio 47.8 s	segments 4	tail 10.7 s	wait 1101 ms	es
+Vale, empiezo con el resumen de la reunión de hoy. Hemos decidido publicar la versión nueva el lunes, siempre que los tests pasen en la integración continua y nadie encuentre un error grave durante el fin de semana.
+
+Bon dia a tothom. Us escric per confirmar que dijous farem la presentació a l'universitat. Porteu l'ordinador carregat i, si podeu, arribeu 10 minuts abans per provar el projector.
+
+Quick update for the team in Dublin. The new build is ready for testing, and the release notes are in the shared folder. Please check the installation steps on a clean Mac and let me know if anything is unclear.
+
+And to finish, remember that the cost has to be ready before the Wednesday. If someone needs help with the numbers, please tell me and we'll see you next time.
+### es_dictado_5min.wav	audio 330.7 s	segments 15	tail 19.7 s	wait 2040 ms	es
+Te cuento cómo va el proyecto esta semana. El lunes terminamos la primera versión de la aplicación y la probamos con tres personas del equipo. En general les gustó mucho, sobre todo la velocidad, pero salieron varios detalles que conviene arreglar antes de enseñarla fuera. El más importante es que la ventana tarda en abrirse la primera vez, porque el modelo todavía se está preparando y no se explica bien qué está pasando.
+
+El segundo tema es la instalación. Dos de las tres personas se quedaron bloqueadas con el aviso de seguridad de macOS y no sabían dónde estaba el botón para abrirla igualmente. Habría que poner capturas de pantalla en la guía y, si se puede, un enlace directo a los ajustes del sistema desde la propia aplicación. También pidieron que el icono de la barra de menús cambie de color mientras se graba, para saber si está escuchando.
+
+Sobre los costes, de momento seguimos en cero. La web está en el plan gratuito de Vercell, el código en GitHub y el modelo se descarga de WinkFace sin pagar nada. Lo único que costaría dinero es notarizar la aplicación con Apple, que son 99 dólares al año, y por ahora no compensa. Si el número de descargas crece, lo volvemos a hablar en enero.
+
+Para la semana que viene propongo tres cosas. Primero, transcribir mientras se habla, para que los dictados largos no tarden tanto. Segundo, separar el texto en párrafos usando las pausas. Y tercero, preparar una batería de pruebas con dictados reales, con su resultado esperado, para poder medir cualquier cambio antes de publicarlo. Si os parece bien, empiezo el lunes por la primera y os enseño los números el miércoles.
+
+Por último, un recordatorio. El viernes es la reunión con el cliente de Barcelona, a las 10 de la mañana en su oficina. Llevad el portátil cargado y la demo preparada sin conexión, por si falla la red. Y acordaos de revisar el presupuesto que mandamos la semana pasada, porque seguramente preguntarán por los plazos de la segunda fase.
+
+Te cuento cómo va el proyecto esta semana. El lunes terminamos la primera versión de la aplicación y la probamos con tres personas del equipo. En general les gustó mucho, sobre todo la velocidad, pero salieron varios detalles que conviene arreglar antes de enseñarla fuera. El más importante es que la ventana tarda en abrirse la primera vez, porque el modelo todavía se está preparando y no se explica bien qué está pasando.
+
+El segundo tema es la instalación. Dos de las tres personas se quedaron bloqueadas con el aviso de seguridad de macOS y no sabían dónde estaba el botón para abrirla igualmente. Habría que poner capturas de pantalla en la guía y, si se puede, un enlace directo a los ajustes del sistema desde la propia aplicación. También pidieron que el icono de la barra de menús cambie de color mientras se graba, para saber si está escuchando.
+
+Sobre los costes, de momento seguimos en cero. La web está en el plan gratuito de Vercell, el código en GitHub y el modelo se descarga de WinkFace sin pagar nada. Lo único que costaría dinero es notarizar la aplicación con Apple, que son 99 dólares al año, y por ahora no compensa. Si el número de descargas crece, lo volvemos a hablar en enero.
+
+Para la semana que viene propongo tres cosas. Primero, transcribir mientras se habla, para que los dictados largos no tarden tanto. Segundo, separar el texto en párrafos usando las pausas. Y tercero, preparar una batería de pruebas con dictados reales, con su resultado esperado, para poder medir cualquier cambio antes de publicarlo. Si os parece bien, empiezo el lunes por la primera y os enseño los números el miércoles.
+
+Por último, un recordatorio. El viernes es la reunión con el cliente de Barcelona, a las 10 de la mañana en su oficina. Llevad el portátil cargado y la demo preparada sin conexión, por si falla la red. Y acordaos de revisar el presupuesto que mandamos la semana pasada, porque seguramente preguntarán por los plazos de la segunda fase.
+
+Te cuento cómo va el proyecto esta semana. El lunes terminamos la primera versión de la aplicación y la probamos con tres personas del equipo. En general les gustó mucho, sobre todo la velocidad, pero salieron varios detalles que conviene arreglar antes de enseñarla fuera. El más importante es que la ventana tarda en abrirse la primera vez, porque el modelo todavía se está preparando y no se explica bien qué está pasando.
+
+El segundo tema es la instalación. Dos de las tres personas se quedaron bloqueadas con el aviso de seguridad de macOS y no sabían dónde estaba el botón para abrirla igualmente. Habría que poner capturas de pantalla en la guía y, si se puede, un enlace directo a los ajustes del sistema desde la propia aplicación. También pidieron que el icono de la barra de menús cambie de color mientras se graba, para saber si está escuchando.
+
+Sobre los costes, de momento seguimos en cero. La web está en el plan gratuito de Vercell, el código en GitHub y el modelo se descarga de Uging Face sin pagar nada. Lo único que costaría dinero es notarizar la aplicación con Apple, que son 99 dólares al año, y por ahora no compensa. Si el número de descargas crece, lo volvemos a hablar en enero.
+
+Para la semana que viene propongo tres cosas. Primero, transcribir mientras se habla, para que los dictados largos no tarden tanto. Segundo, separar el texto en párrafos usando las pausas. Y tercero, preparar una batería de pruebas con dictados reales, con su resultado esperado, para poder medir cualquier cambio antes de publicarlo. Si os parece bien, empiezo el lunes por la primera y os enseño los números el miércoles.
+
+Por último, un recordatorio. El viernes es la reunión con el cliente de Barcelona, a las 10 de la mañana en su oficina. Llevad el portátil cargado y la demo preparada sin conexión, por si falla la red. Y acordaos de revisar el presupuesto que mandamos la semana pasada, porque seguramente preguntarán por los plazos de la segunda fase.

@@ -10,11 +10,14 @@ permissions:
 
 jobs:
   test:
-    runs-on: macos-15
+    # Swift 6.2+ (mlx-swift-lm) and the macOS 26 SDK (Foundation Models).
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v5
       - name: Swift version
         run: swift --version
+      - name: Metal Toolchain (MLX shaders, ADR 0013)
+        run: xcodebuild -downloadComponent MetalToolchain
       - name: Unit tests (DictadoCore)
         run: swift test --filter DictadoCoreTests
       - name: Build the app bundle (ad-hoc signed)

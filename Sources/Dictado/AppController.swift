@@ -18,6 +18,9 @@ final class AppController: ObservableObject {
     @Published private(set) var microphoneGranted = Permissions.microphoneGranted
     @Published private(set) var accessibilityGranted = Permissions.accessibilityGranted
     @Published private(set) var lastLatencyMs: Int?
+    /// The AI editor's model (ADR 0013): not downloaded, downloading, ready…
+    @Published private(set) var editorStatus: MLXEditor.Status =
+        MLXEditor.isDownloaded ? .idle : .notDownloaded
     /// Bumped after every saved dictation so the history window reloads.
     @Published private(set) var historyVersion = 0
 
@@ -28,10 +31,15 @@ final class AppController: ObservableObject {
     private let monitor = HotkeyMonitor()
     private let recorder = AudioRecorder()
     private let transcriber = Transcriber()
+    let editor = MLXEditor()
     private var tickTimer: Timer?
     private var permissionTimer: Timer?
     private var recordingStartedAt: Date?
     private var targetApp: NSRunningApplication?
+    /// The dictation being transcribed while it is recorded (ADR 0012).
+    private var stream: DictationStream?
+    private var feed: Task<Void, Never>?
+    private var feedContinuation: AsyncStream<[Float]>.Continuation?
     private let log = Logger(subsystem: "dev.dictado.mac", category: "app")
 
     /// Safety net: a forgotten hands-free recording stops by itself.
@@ -69,6 +77,11 @@ final class AppController: ObservableObject {
                 Task { @MainActor in self?.modelStatus = status }
             }
             await transcriber.load()
+        }
+        Task {
+            await editor.setStatusHandler { [weak self] status in
+                Task { @MainActor in self?.editorStatus = status }
+            }
         }
         Task {
             microphoneGranted = await Permissions.requestMicrophone()
@@ -163,13 +176,95 @@ final class AppController: ObservableObject {
         }
         do {
             targetApp = NSWorkspace.shared.frontmostApplication
+            startStream()
             try recorder.start()
             recordingStartedAt = Date()
             phase = .recording(nil)
             startTicking()
         } catch {
+            stopStream(cancel: true)
             machine.reset(triggerStillHeld: true)
             pill.showMessage(error.localizedDescription, symbol: "exclamationmark.triangle")
+        }
+    }
+
+    /// Opens a new streamed transcription and routes the microphone to it.
+    /// The audio thread pushes blocks into an AsyncStream, which keeps them in
+    /// order; a single task hands them to the stream actor.
+    private func startStream() {
+        // AI editor: only if it is on and downloaded (never a surprise 3 GB
+        // download mid-dictation). The model loads while the user speaks.
+        var edit: DictationStream.Editor?
+        if editingEnabled, MLXEditor.isDownloaded {
+            let style = EditorPrompt.Style.forApp(bundleID: targetApp?.bundleIdentifier)
+            let editor = self.editor
+            edit = DictationStream.Editor(
+                edit: { text in
+                    // Per unit: clean-up and lists only; paragraphs come later
+                    // from the structure pass over the whole text.
+                    TextStructure.cleanUnitEdit(try await editor.edit(text, style: style), keepLayout: style == .email)
+                },
+                list: { sentence in try await editor.makeList(sentence) },
+                structure: { sentences in try await editor.paragraphBreaks(sentences) })
+            Task { try? await editor.prepare() }
+        }
+        let stream = DictationStream(
+            transcriber: transcriber,
+            editor: edit,
+            paragraphs: UserDefaults.standard.object(forKey: Self.paragraphsKey) as? Bool ?? true)
+        let (blocks, continuation) = AsyncStream.makeStream(of: [Float].self, bufferingPolicy: .unbounded)
+        recorder.onSamples = { continuation.yield($0) }
+        feed = Task {
+            for await block in blocks { await stream.append(block) }
+        }
+        feedContinuation = continuation
+        self.stream = stream
+    }
+
+    /// Stops routing audio. With `cancel`, the dictation is discarded.
+    private func stopStream(cancel: Bool) {
+        feedContinuation?.finish()
+        feedContinuation = nil
+        recorder.onSamples = nil
+        if cancel, let stream {
+            feed?.cancel()
+            Task { await stream.cancel() }
+            self.stream = nil
+            feed = nil
+        }
+    }
+
+    /// Settings ▸ Separar en párrafos.
+    static let paragraphsKey = "paragraphBreaks"
+    /// Settings ▸ Limpieza con IA.
+    static let editingKey = "aiEditing"
+
+    var editingEnabled: Bool {
+        UserDefaults.standard.object(forKey: Self.editingKey) as? Bool ?? true
+    }
+
+    /// Settings ▸ Descargar: fetches the editor model (~3 GB) and loads it.
+    func downloadEditor() {
+        UserDefaults.standard.set(true, forKey: Self.editingKey)
+        Task { try? await editor.prepare() }
+    }
+
+    /// Settings or menu bar ▸ Limpieza con IA. Turning it off frees the
+    /// ~3.6 GB of memory right away; turning it on loads nothing until the
+    /// next dictation.
+    func setEditing(_ enabled: Bool) {
+        UserDefaults.standard.set(enabled, forKey: Self.editingKey)
+        if !enabled { Task { await editor.release() } }
+    }
+
+    /// Settings ▸ Borrar el modelo: frees the 3 GB on disk.
+    func deleteEditorModel() {
+        Task {
+            do {
+                try await editor.deleteModel()
+            } catch {
+                log.error("Could not delete the editor model: \(error.localizedDescription, privacy: .public)")
+            }
         }
     }
 
@@ -203,6 +298,7 @@ final class AppController: ObservableObject {
 
     private func cancel() {
         _ = stopRecording()
+        stopStream(cancel: true)
         phase = .idle
         pill.hide()
     }
@@ -226,8 +322,14 @@ final class AppController: ObservableObject {
         let stoppedAt = Date()
         let audioSeconds = Double(samples.count) / 16_000
         let app = targetApp
+        stopStream(cancel: false)
+        let stream = self.stream
+        let feed = self.feed
+        self.stream = nil
+        self.feed = nil
 
-        guard AudioGate.shouldTranscribe(samples: samples) else {
+        guard let stream, AudioGate.shouldTranscribe(samples: samples) else {
+            if let stream { Task { await stream.cancel() } }
             phase = .idle
             pill.showMessage("No se ha detectado voz", symbol: "waveform.slash")
             return
@@ -238,8 +340,11 @@ final class AppController: ObservableObject {
 
         Task {
             do {
-                let output = try await transcriber.transcribe(samples)
-                let text = TranscriptCleaner.clean(output.text)
+                // Most of the dictation is already transcribed: wait for the
+                // last audio blocks to reach the stream, then for the tail.
+                await feed?.value
+                let output = try await stream.finish()
+                let text = output.text
                 let latencyMs = Int(Date().timeIntervalSince(stoppedAt) * 1000)
                 lastLatencyMs = latencyMs
 
@@ -254,8 +359,9 @@ final class AppController: ObservableObject {
                 pill.showDone()
                 save(Dictation(text: text, audioSeconds: audioSeconds, latencyMs: latencyMs,
                                appName: app?.localizedName, appBundleID: app?.bundleIdentifier,
-                               language: output.language))
-                log.info("Dictation: \(audioSeconds, format: .fixed(precision: 1)) s audio, \(latencyMs) ms")
+                               language: output.language,
+                               originalText: output.original != text ? output.original : nil))
+                log.info("Dictation: \(audioSeconds, format: .fixed(precision: 1)) s audio, \(output.segments) segments, tail \(output.tailSeconds, format: .fixed(precision: 1)) s, edits \(output.outcomes.map(\.rawValue).joined(separator: ","), privacy: .public), \(latencyMs) ms")
             } catch {
                 phase = .idle
                 pill.showMessage(error.localizedDescription, symbol: "exclamationmark.triangle")

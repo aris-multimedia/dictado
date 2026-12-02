@@ -32,6 +32,22 @@ SOFTWARE.
 
 Modelo de OpenAI (https://github.com/openai/whisper), licencia MIT, Copyright (c) 2022 OpenAI. Se usa la conversión a Core ML publicada por Argmax en https://huggingface.co/argmaxinc/whisperkit-coreml. El modelo no va dentro de la app: se descarga la primera vez que se abre.
 
+## Editor con IA (ADR 0013)
+
+**Modelo Qwen3.5-4B (4 bits, `mlx-community/Qwen3.5-4B-4bit`) — Apache License 2.0.** Copyright Alibaba Cloud (equipo Qwen). No va dentro de la app: se descarga de Hugging Face la primera vez que el usuario lo pide en Ajustes. Licencia: https://www.apache.org/licenses/LICENSE-2.0
+
+Bibliotecas incluidas en la app para ejecutarlo:
+
+| Biblioteca | Licencia |
+|---|---|
+| [mlx-swift](https://github.com/ml-explore/mlx-swift), [mlx-swift-lm](https://github.com/ml-explore/mlx-swift-lm) (Apple) | MIT |
+| [swift-transformers](https://github.com/huggingface/swift-transformers), [swift-huggingface](https://github.com/huggingface/swift-huggingface), [swift-jinja](https://github.com/huggingface/swift-jinja) (Hugging Face) | Apache 2.0 |
+| [swift-crypto](https://github.com/apple/swift-crypto), [swift-collections](https://github.com/apple/swift-collections), [swift-numerics](https://github.com/apple/swift-numerics), [swift-asn1](https://github.com/apple/swift-asn1) (Apple) | Apache 2.0 |
+| [yyjson](https://github.com/ibireme/yyjson), [EventSource](https://github.com/mattt/EventSource) | MIT |
+| [swift-syntax](https://github.com/swiftlang/swift-syntax) (solo al compilar, para macros) | Apache 2.0 |
+
+Los textos completos de cada licencia están en sus repositorios.
+
 ## SQLite — dominio público
 
 Se usa la biblioteca SQLite incluida en macOS (https://sqlite.org/copyright.html).

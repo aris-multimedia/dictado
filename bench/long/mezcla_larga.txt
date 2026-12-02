@@ -1,0 +1,4 @@
+Mónica|Vale, empiezo con el resumen de la reunión de hoy. Hemos decidido publicar la versión nueva el lunes, siempre que los tests pasen en la integración continua y nadie encuentre un error grave durante el fin de semana.
+Montse|Bon dia a tothom. Us escric per confirmar que dijous farem la presentació a la universitat. Porteu l'ordinador carregat i, si podeu, arribeu deu minuts abans per provar el projector.
+Samantha|Quick update for the team in Dublin. The new build is ready for testing, and the release notes are in the shared folder. Please check the installation steps on a clean Mac and let me know if anything is unclear.
+Mónica|Y para terminar, recordad que el informe de costes tiene que estar listo antes del viernes. Si alguien necesita ayuda con los números, que me avise y lo miramos juntos.

@@ -12,10 +12,13 @@ public struct Dictation: Identifiable, Equatable, Sendable {
     public var appName: String?
     public var appBundleID: String?
     public var language: String?
+    /// The transcription before the AI editor cleaned it (ADR 0013), when the
+    /// editor changed something. nil if the text was pasted as transcribed.
+    public var originalText: String?
 
     public init(id: Int64 = 0, createdAt: Date = Date(), text: String, audioSeconds: Double,
                 latencyMs: Int, appName: String? = nil, appBundleID: String? = nil,
-                language: String? = nil) {
+                language: String? = nil, originalText: String? = nil) {
         self.id = id
         self.createdAt = createdAt
         self.text = text
@@ -24,6 +27,7 @@ public struct Dictation: Identifiable, Equatable, Sendable {
         self.appName = appName
         self.appBundleID = appBundleID
         self.language = language
+        self.originalText = originalText
     }
 }
 
@@ -69,6 +73,23 @@ public final class HistoryStore: @unchecked Sendable {
             );
             CREATE INDEX IF NOT EXISTS idx_dictations_created_at ON dictations(created_at);
             """)
+        // v0.2: the original transcription next to the edited text. Older
+        // databases get the column added (SQLite has no ADD COLUMN IF NOT EXISTS).
+        if try !columns().contains("original_text") {
+            try execute("ALTER TABLE dictations ADD COLUMN original_text TEXT")
+        }
+    }
+
+    private func columns() throws -> [String] {
+        try locked {
+            let stmt = try prepare("PRAGMA table_info(dictations)")
+            defer { sqlite3_finalize(stmt) }
+            var names: [String] = []
+            while sqlite3_step(stmt) == SQLITE_ROW {
+                if let name = Self.string(stmt, 1) { names.append(name) }
+            }
+            return names
+        }
     }
 
     deinit {
@@ -80,8 +101,8 @@ public final class HistoryStore: @unchecked Sendable {
         try locked {
             let stmt = try prepare("""
                 INSERT INTO dictations
-                    (created_at, text, audio_seconds, latency_ms, app_name, app_bundle_id, language)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                    (created_at, text, audio_seconds, latency_ms, app_name, app_bundle_id, language, original_text)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """)
             defer { sqlite3_finalize(stmt) }
             sqlite3_bind_double(stmt, 1, dictation.createdAt.timeIntervalSince1970)
@@ -91,6 +112,7 @@ public final class HistoryStore: @unchecked Sendable {
             bind(stmt, 5, dictation.appName)
             bind(stmt, 6, dictation.appBundleID)
             bind(stmt, 7, dictation.language)
+            bind(stmt, 8, dictation.originalText)
             try step(stmt)
             var saved = dictation
             saved.id = sqlite3_last_insert_rowid(db)
@@ -103,7 +125,7 @@ public final class HistoryStore: @unchecked Sendable {
         try locked {
             let query = search?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             let sql = """
-                SELECT id, created_at, text, audio_seconds, latency_ms, app_name, app_bundle_id, language
+                SELECT id, created_at, text, audio_seconds, latency_ms, app_name, app_bundle_id, language, original_text
                 FROM dictations
                 \(query.isEmpty ? "" : "WHERE text LIKE ? ESCAPE '\\' OR app_name LIKE ? ESCAPE '\\'")
                 ORDER BY created_at DESC, id DESC
@@ -130,7 +152,8 @@ public final class HistoryStore: @unchecked Sendable {
                     latencyMs: Int(sqlite3_column_int64(stmt, 4)),
                     appName: Self.string(stmt, 5),
                     appBundleID: Self.string(stmt, 6),
-                    language: Self.string(stmt, 7)))
+                    language: Self.string(stmt, 7),
+                    originalText: Self.string(stmt, 8)))
             }
             return rows
         }

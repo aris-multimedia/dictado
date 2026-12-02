@@ -10,6 +10,9 @@ import DictadoCore
 final class AudioRecorder {
     /// Called from the audio thread with the RMS level of each buffer.
     var onLevel: ((Float) -> Void)?
+    /// Called from the audio thread with every converted block (16 kHz mono),
+    /// in order, so a dictation can be transcribed while it is being recorded.
+    var onSamples: (([Float]) -> Void)?
 
     private var engine: AVAudioEngine?
     private var converter: AVAudioConverter?
@@ -78,6 +81,7 @@ final class AudioRecorder {
 
         let chunk = Array(UnsafeBufferPointer(start: channel[0], count: Int(output.frameLength)))
         lock.withLock { samples.append(contentsOf: chunk) }
+        onSamples?(chunk)
         onLevel?(AudioGate.rms(chunk))
     }
 

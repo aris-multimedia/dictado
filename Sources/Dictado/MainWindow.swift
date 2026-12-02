@@ -118,6 +118,7 @@ struct MainView: View {
             if !text.isEmpty { model.section = .dictations }
         }
         .tint(Theme.accent)   // native toggles, pickers and buttons take the app colour
+        .modifier(RenderingActiveState())
         .frame(minWidth: 820, minHeight: 560)
     }
 }
@@ -342,5 +343,22 @@ struct Keycap: View {
             .overlay(
                 RoundedRectangle(cornerRadius: 6, style: .continuous)
                     .strokeBorder(Theme.hairline, lineWidth: 1))
+    }
+}
+
+/// Off-screen renders (portfolio images, demo film) are drawn in a window
+/// that is never key, so switches would look switched off. There, controls
+/// are drawn as in the active window.
+enum RenderingMode {
+    @MainActor static var drawAsActive = false
+}
+
+private struct RenderingActiveState: ViewModifier {
+    func body(content: Content) -> some View {
+        if RenderingMode.drawAsActive {
+            content.environment(\.controlActiveState, .key)
+        } else {
+            content
+        }
     }
 }

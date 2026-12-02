@@ -1,0 +1,30 @@
+{"id": "es_lista_compra", "output": "Me voy al supermercado porque quiero hacer un pastel.  \nTengo que comprar:  \n- huevo  \n- harina  \n- azúcar  \n- cacao  \n- nata", "ms": 1178}
+{"id": "es_correccion", "output": "Oye, quedamos el miércoles a las cinco en la cafetería de siempre.", "ms": 744}
+{"id": "es_muletillas_prompt", "output": "Vale.  \nLo que quiero es que revises el componente del historial y que añadas un test para comprobar que las fechas se guardan bien.", "ms": 1110}
+{"id": "es_sin_cambios", "output": "Crea una función en Swift que lea el archivo de configuración y, si no existe, devuelva los valores por defecto.", "ms": 933}
+{"id": "es_corto", "output": "Gracias.", "ms": 372}
+{"id": "es_cita_correccion", "output": "Cuando digo «ah, no, perdona», quítalo.", "ms": 649}
+{"id": "es_pasos", "output": "Para la semana que viene propongo tres cosas:  \n- Transcribir mientras se habla.  \n- Separar el texto en párrafos usando las pausas.  \n- Preparar una batería de pruebas con dictados reales.", "ms": 1533}
+{"id": "es_email", "output": "Hola, Marta,\n\nBuenos días.  \nTe escribo para confirmar la reunión del jueves a las diez.  \nSi puedes, trae el presupuesto actualizado, que el cliente seguro que pregunta por los plazos.\n\nUn abrazo,  \nPablo", "ms": 1632}
+{"id": "es_cambio_tema", "output": "Lo primero es que la web ya está publicada y funciona bien en el móvil.  \nLas capturas se ven nítidas y el vídeo carga rápido.  \n\nEl viernes tengo dentista a las nueve, así que llegaré un poco más tarde a la oficina.", "ms": 1560}
+{"id": "es_repeticion", "output": "Quiero que la ventana se abra en la sección de ajustes cuando pulso comando coma.", "ms": 757}
+{"id": "es_palabrota_enfasis", "output": "Hostia, qué rápido va esto, de verdad que me ha sorprendido.", "ms": 675}
+{"id": "es_palabrota_cita", "output": "Y entonces el cliente me dijo, literalmente, que el informe era una mierda y que lo rehiciéramos.", "ms": 931}
+{"id": "ca_muletillas", "output": "Bon dia, us escric per confirmar que dijous farem la presentació a la universitat: porteu l'ordinador carregat.", "ms": 1041}
+{"id": "ca_correccio", "output": "Ens veiem a les set, a la plaça.", "ms": 564}
+{"id": "ca_llista", "output": "Per al sopar necessitem:  \n- tomàquets  \n- ceba  \n- all  \n- oli d'oliva", "ms": 859}
+{"id": "en_fillers", "output": "So, refactor the audio recorder to convert the input to 16 kHz mono before sending it to the model.", "ms": 898}
+{"id": "en_list", "output": "The release needs three things:  \n- updated docs  \n- a changelog  \n- a signed build", "ms": 732}
+{"id": "en_correction", "output": "Let's meet on Monday, sorry, I mean Tuesday, at the usual place.", "ms": 669}
+{"id": "mezcla_commit", "output": "Haz un commit con el mensaje: fix hotkey state machine  \nluego haz push a la rama main", "ms": 776}
+{"id": "es_numeros", "output": "Lo único que costaría dinero es notarizar la aplicación con Apple, que son 99 dólares al año, y por ahora no compensa.", "ms": 966}
+{"id": "es_pregunta", "output": "¿Has visto el correo de Laura? El que mandó ayer sobre los plazos.", "ms": 731}
+{"id": "es_ideas_parrafos", "output": "Claro, la cosa es que necesitamos un modelo que no se invente frases. Que lo único que haga sea entender el contexto y quitar las muletillas.\n\nOtra cosa que me parecería interesante es guardar palabras clave, porque hay nombres propios que el audio no pilla.", "ms": 1729}
+{"id": "es_tareas", "output": "Mañana tengo que llamar al taller.  \nMandar las fotos del presupuesto.  \nRevisar el viaje.  \nContestar a Pablo.", "ms": 1020}
+{"id": "es_dos_cosas", "output": "Compra pan y leche cuando vuelvas.", "ms": 501}
+{"id": "es_lista_y_frase", "output": "Compra huevos, harina y leche. Luego te llamo para lo del sábado.", "ms": 731}
+{"id": "es_arranque", "output": "Eh... bueno, nada, que ya he terminado la primera versión del informe.", "ms": 726}
+{"id": "es_correccion_cifra", "output": "Hola\n\nEl presupuesto total es de 3.500 euros, IVA incluido.\n\nSaludos", "ms": 814}
+{"id": "es_tecnico", "output": "Añade un endpoint en la API que devuelva el health check:  \n- Debe devolver un simple \"OK\"  \n- Con código de estado 200", "ms": 1131}
+{"id": "ca_es_mezcla", "output": "Molt bé, doncs ho deixem així. Avui, te paso el enlace del documento.", "ms": 895}
+{"id": "es_limpio_email", "output": "Hola,\n\nTe confirmo que el envío salió ayer por la tarde. El número de seguimiento es el que te mandé por mensaje y debería llegar el lunes.\n\nSaludos", "ms": 1246}

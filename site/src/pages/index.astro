@@ -5,6 +5,7 @@ import TryIt from '../components/TryIt.astro';
 import HowItWorks from '../components/HowItWorks.astro';
 import Privacy from '../components/Privacy.astro';
 import Speed from '../components/Speed.astro';
+import Cleanup from '../components/Cleanup.astro';
 import AppTour from '../components/AppTour.astro';
 import InstallSummary from '../components/InstallSummary.astro';
 import Faq from '../components/Faq.astro';
@@ -15,13 +16,14 @@ const release = await getRelease();
 ---
 <Base
   title="Dictado · Dictado por voz para Mac, local y gratis"
-  description="Mantén pulsada una tecla, habla y el texto aparece donde tengas el cursor. Dictado transcribe en tu Mac en menos de un segundo, sin internet y sin pagar."
+  description="Mantén pulsada una tecla, habla y el texto aparece donde tengas el cursor. Dictado transcribe en tu Mac en menos de un segundo aunque hables cinco minutos, sin internet y sin pagar. Con limpieza con IA opcional."
 >
   <Hero release={release} />
   <TryIt />
   <HowItWorks />
   <Privacy />
   <Speed />
+  <Cleanup />
   <AppTour />
   <InstallSummary release={release} />
   <Faq />

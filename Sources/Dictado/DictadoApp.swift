@@ -36,9 +36,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         Fonts.register()
         if SelfTest.runIfRequested() { return }
+        if EditorEval.runIfRequested() { return }
         MainActor.assumeIsolated {
             AppearanceMode.current.apply()
             if AssetRenderer.runIfRequested() { return }
+            if DemoFilm.runIfRequested() { return }
             controller.start()
             // Opened by the user: show the window. Opened at login: stay quietly
             // in the menu bar.
@@ -81,6 +83,7 @@ private struct MenuBarIcon: View {
 private struct MenuContent: View {
     @ObservedObject var controller: AppController
     @AppStorage(AppearanceMode.defaultsKey) private var appearance: AppearanceMode = .system
+    @AppStorage(AppController.editingKey) private var aiEditing = true
 
     var body: some View {
         if let message = controller.statusMessage(for: controller.modelStatus) {
@@ -106,6 +109,12 @@ private struct MenuContent: View {
         Button("Cómo funciona") { show(.howTo) }
         Button("Ajustes…") { show(.settings) }
             .keyboardShortcut(",")
+
+        if controller.editorStatus != .notDownloaded {
+            // Quick switch: free ~3.6 GB when another app needs the memory.
+            Toggle("Limpieza con IA (≈3,6 GB al dictar)", isOn: $aiEditing)
+                .onChange(of: aiEditing) { _, enabled in controller.setEditing(enabled) }
+        }
 
         Picker("Apariencia", selection: $appearance) {
             ForEach(AppearanceMode.allCases) { Text($0.title).tag($0) }

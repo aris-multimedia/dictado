@@ -86,21 +86,41 @@ actor Transcriber {
         }
     }
 
-    func transcribe(_ samples: [Float]) async throws -> Output {
+    /// Transcribes 16 kHz mono audio.
+    ///
+    /// `context` is the text already transcribed just before this audio (the
+    /// previous segment of a streamed dictation). Whisper reads it as "what
+    /// was said before", which keeps punctuation, names and the sentence going
+    /// across segments (ADR 0012).
+    func transcribe(_ samples: [Float], context: String? = nil) async throws -> Output {
         guard let pipe else { throw TranscriberError.notReady }
+        let promptTokens = context.flatMap { promptTokens(for: $0, tokenizer: pipe.tokenizer) }
         let options = DecodingOptions(
             task: .transcribe,
             language: nil,              // auto-detect: Spanish, Catalan and English mixed
             temperature: 0,
-            usePrefillPrompt: false,
+            usePrefillPrompt: promptTokens != nil,
             detectLanguage: true,
             skipSpecialTokens: true,
             withoutTimestamps: true,
-            chunkingStrategy: .vad)     // long dictations are split at pauses
+            promptTokens: promptTokens,
+            chunkingStrategy: .vad)     // long audio is split at pauses
         let results = try await pipe.transcribe(audioArray: samples, decodeOptions: options)
         let text = results.map(\.text).joined(separator: " ")
         return Output(text: text, language: results.first?.language)
     }
+
+    /// The last words of the previous text, as Whisper prompt tokens. Kept
+    /// short: a long prompt makes Whisper more likely to repeat it.
+    private func promptTokens(for context: String, tokenizer: WhisperTokenizer?) -> [Int]? {
+        let trimmed = context.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let tokenizer, !trimmed.isEmpty else { return nil }
+        let tokens = tokenizer.encode(text: " " + String(trimmed.suffix(400)))
+            .filter { $0 < tokenizer.specialTokens.specialTokenBegin }
+        return tokens.isEmpty ? nil : Array(tokens.suffix(Self.maxPromptTokens))
+    }
+
+    static let maxPromptTokens = 96
 
     private func report(_ status: Status) {
         onStatus?(status)

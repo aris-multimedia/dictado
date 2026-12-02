@@ -31,8 +31,20 @@ const faqs = [
     a: 'En esta versión el atajo es fijo: la tecla Opción de la derecha. Se eligió porque casi nadie la usa sola y no choca con otros atajos. Si pulsas otra tecla en los primeros 300 ms (por ejemplo ⌥2 para escribir @), Dictado entiende que es una combinación y no graba.',
   },
   {
+    q: '¿Qué hace la limpieza con IA? ¿La necesito?',
+    a: 'Es opcional. Un segundo modelo, también en tu Mac, quita muletillas («o sea», «¿vale?») y correcciones sobre la marcha («el martes, ah no, el miércoles»), pone en lista lo que enumeras y separa los párrafos leyendo el texto entero. Nunca añade palabras: cada edición se comprueba antes de pegarla. Si le dictas sobre todo a una IA, que entiende igual las comas, quizá no te haga falta.',
+  },
+  {
+    q: '¿Cuánta memoria usa?',
+    a: 'Sin la limpieza con IA, muy poca: unos 0,2 GB. Con ella activada, unos 3,6 GB mientras dictas, que se liberan a los 2 minutos sin dictar. Si necesitas la memoria para otra app, la apagas desde el menú de la barra superior y la libera al momento.',
+  },
+  {
+    q: '¿Cuánto tarda en aparecer el texto?',
+    a: 'Menos de 1 s al soltar la tecla, aunque hayas hablado cinco minutos: Dictado transcribe mientras hablas. Si hablas sin pausas, corta igualmente cada 12–16 s. Con la limpieza con IA, súmale 1–2 s en los dictados largos.',
+  },
+  {
     q: '¿Dónde se guardan mis dictados?',
-    a: 'En una base de datos de tu Mac (<code>~/Library/Application Support/Dictado/history.sqlite</code>) que solo tu usuario puede leer. Puedes borrar el historial entero desde Ajustes.',
+    a: 'En una base de datos de tu Mac (<code>~/Library/Application Support/Dictado/history.sqlite</code>) que solo tu usuario puede leer. Si la limpieza con IA editó un dictado, también se guarda lo que dijiste tal cual. Puedes borrar el historial entero desde Ajustes.',
   },
   {
     q: 'Ya uso Wispr Flow u otra app de dictado. ¿Chocan?',

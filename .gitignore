@@ -10,3 +10,6 @@ bench/results/wk_tmp/
 docs/portfolio/video/*.mov
 .gstack/
 docs/portfolio/index.html
+bench/editor/.venv/
+bench/editor/private/
+bench/editor/results/*.raw

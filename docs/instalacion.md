@@ -53,6 +53,15 @@ En la barra de menús aparece un reloj de arena. Dictado:
 
 Cuando el icono cambia a una onda, está listo. Las siguientes veces arranca en unos segundos y funciona sin internet.
 
+## 5 bis. Limpieza con IA (opcional)
+
+En **Ajustes ▸ Limpieza con IA ▸ Descargar (3 GB)**, Dictado descarga un segundo modelo, Qwen3.5 4B. Con él quita muletillas y correcciones sobre la marcha y pone las enumeraciones en lista.
+
+- **Nunca añade palabras.** Si lo intenta, se pega lo que dijiste.
+- **Funciona sin internet** una vez descargado.
+- **Memoria:** ocupa unos 3,6 GB mientras dictas y la libera tras 5 minutos sin uso.
+- **Se puede desactivar** con el interruptor de Ajustes.
+
 ## 6. Dictar
 
 - **Mantén pulsado ⌥ derecho** (la tecla Option a la derecha del espacio), habla y suelta.

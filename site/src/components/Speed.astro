@@ -10,7 +10,7 @@ const engines = [
 ];
 const max = 1100;
 const figures = [
-  { value: '0,6 s', label: 'para una frase de 5 segundos, con el modelo ya cargado' },
+  { value: '< 1 s', label: 'al soltar la tecla, aunque hayas hablado 5 minutos: transcribe mientras hablas' },
   { value: '3', label: 'idiomas en la misma frase: castellano, catalán e inglés, sin elegir nada' },
   { value: '3,2 %', label: 'de palabras con error en el benchmark, frente al 4,2 % de la alternativa' },
   { value: '0 €', label: 'hoy y siempre. Sin versión de pago' },
@@ -22,8 +22,9 @@ const figures = [
       <div class="speed-copy reveal">
         <h2 id="speed-title">Antes de que vuelvas la vista, ya está escrito.</h2>
         <p class="lead">
-          Dictado usa Whisper large-v3 turbo, el modelo de voz abierto de OpenAI, en una versión comprimida para el Neural
-          Engine de los chips de Apple. Se queda cargado en memoria, así que cada dictado empieza al instante.
+          Dictado usa Whisper large-v3 turbo, el modelo de voz abierto de OpenAI, comprimido para el Neural Engine de los
+          chips de Apple. Mientras hablas, corta el audio en tus pausas y transcribe cada trozo en segundo plano: al
+          soltar la tecla solo queda el último. Un dictado de 5 minutos tarda lo mismo que uno de 10 segundos.
         </p>
       </div>
 

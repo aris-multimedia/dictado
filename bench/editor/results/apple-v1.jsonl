@@ -1,0 +1,30 @@
+{"output":"Me voy al supermercado porque quiero hacer un pastel:\n\n- huevos  \n- harina  \n- azúcar  \n- cacao  \n- nata","ms":894,"id":"es_lista_compra"}
+{"id":"es_correccion","output":"Oye, quedamos el miércoles a las cinco en la cafetería de siempre.","ms":655}
+{"output":"Vale, lo que quiero es que revises el componente del historial y que añadas un test para comprobar que las fechas se guardan bien:\n\n- Añadir un test para comprobar que las fechas se guardan bien","ms":1073,"id":"es_muletillas_prompt"}
+{"output":"Crea una función en Swift que lea el archivo de configuración y, si no existe, devuelva los valores por defecto:\n\n- Lee el archivo de configuración\n- Si el archivo no existe, devuelve los valores por defecto","ms":1006,"id":"es_sin_cambios"}
+{"id":"es_corto","ms":404,"output":"Gracias."}
+{"output":"Cuando digo «ah, no, perdona», quiero que lo quiten del texto final.","ms":665,"id":"es_cita_correccion"}
+{"output":"Para la semana que viene propongo tres cosas:\n\n- Transcribir mientras se habla.\n- Separar el texto en párrafos usando las pausas.\n- Preparar una batería de pruebas con dictados reales.","ms":1028,"id":"es_pasos"}
+{"output":"Hola, Marta,\n\nbuenos días.  \nTe escribo para confirmar la reunión del jueves a las diez.  \n\n- Si puedes, trae el presupuesto actualizado, que el cliente seguro que pregunta por los plazos.  \n\nUn abrazo,  \nPablo.","ms":1259,"id":"es_email"}
+{"output":"Lo primero es que la web ya está publicada y funciona bien en el móvil.  \nLas capturas se ven nítidas y el vídeo carga rápido.  \n\nPor otro lado, el viernes tengo dentista a las nueve, así que llegaré un poco más tarde a la oficina.  \n\n- La web ya está publicada y funciona bien en el móvil.  \n- Las capturas se ven nítidas y el vídeo carga rápido.  \n- El viernes tengo dentista a las nueve, así que llegaré un poco más tarde a la oficina.","ms":2017,"id":"es_cambio_tema"}
+{"ms":730,"output":"Quiero que la ventana se abra en la sección de ajustes cuando pulso comando.\n\n- La ventana se abra.","id":"es_repeticion"}
+{"output":"Hostia, qué rápido va esto, de verdad que me ha sorprendido.","ms":550,"id":"es_palabrota_enfasis"}
+{"id":"es_palabrota_cita","ms":784,"output":"Y entonces el cliente me dijo, literalmente, que el informe era una mierda y que lo rehicieran."}
+{"output":"Bon dia,  \nus escric per confirmar que dijous farem la presentació a la universitat, sabes?  \nPorteu l'ordinador carregat.","id":"ca_muletillas","ms":856}
+{"id":"ca_correccio","ms":731,"output":"Vamos a las seis, no, mejor a las siete, a la plaza."}
+{"id":"ca_llista","ms":979,"output":"Per al sopar necessitem tomàquets, ceba, all i oli d'oliva.\n\n- tomàquets  \n- ceba  \n- all  \n- oli d'oliva"}
+{"output":"So, I want you to refactor the audio recorder so that it converts the input to 16 kHz mono before sending it to the model.\n\n- Convert the input to 16 kHz mono.","id":"en_fillers","ms":1019}
+{"id":"en_list","output":"The release needs:\n- updated docs\n- a changelog\n- a signed build","ms":668}
+{"id":"en_correction","ms":511,"output":"Let's meet on Tuesday, at the usual place."}
+{"id":"mezcla_commit","ms":621,"output":"Haz un commit con el mensaje fix hotkey state machine:\n\n- haz push a la rama main"}
+{"id":"es_numeros","ms":1095,"output":"Lo único que costaría dinero es notarizar la aplicación con Apple, que son 99 dólares al año, y por ahora no compensa.\n\n- Notarizar la aplicación con Apple: 99 dólares al año."}
+{"id":"es_pregunta","ms":628,"output":"¿Has visto el correo de Laura? El que mandó ayer sobre los plazos."}
+{"ms":1303,"id":"es_ideas_parrafos","output":"Claro, la cosa es que necesitamos un modelo que no invente frases: que lo único que haga sea entender el contexto y quitar las muletillas.\n\nLuego, otra cosa que me parecería interesante es guardar palabras clave, porque hay nombres propios que el audio no pilla. Pero eso lo dejamos para después."}
+{"id":"es_tareas","output":"Mañana tengo que llamar al taller:\n\n- mandar las fotos del presupuesto\n- revisar el viaje\n- contestar a Pablo","ms":727}
+{"ms":438,"id":"es_dos_cosas","output":"Compra pan y leche cuando vuelvas."}
+{"output":"Compra huevos, harina y leche.  \n\nLuego te llamo para lo del sábado.","ms":612,"id":"es_lista_y_frase"}
+{"id":"es_arranque","ms":521,"output":"No, ya he terminado la primera versión del informe."}
+{"id":"es_correccion_cifra","output":"El presupuesto total es de 3.500 euros, IVA incluido.\n\n- El presupuesto total es de 3.500 euros, IVA incluido.\n\nSaludos","ms":878}
+{"output":"Añade un endpoint en la API que devuelva el health check: un simple OK con el status 200.","ms":749,"id":"es_tecnico"}
+{"output":"Molt bé, doncs ho deixem així. Y mañana, te paso el enlace del documento.","id":"ca_es_mezcla","ms":721}
+{"ms":961,"id":"es_limpio_email","output":"Hola\n\nTe confirmo que el envío salió ayer por la tarde.  \nEl número de seguimiento es el que te mandé por mensaje y debería llegar el lunes.\n\nSaludos"}

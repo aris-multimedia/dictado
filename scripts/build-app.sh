@@ -26,6 +26,17 @@ cp Resources/ArisLogo.svg "$APP/Contents/Resources/ArisLogo.svg"
 if [[ -f Resources/AppIcon.icns ]]; then
   cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 fi
+# Resource bundles of the dependencies. MLX needs its Metal shaders
+# (mlx-swift_Cmlx.bundle/…/default.metallib) and looks for them in Resources.
+# Building them requires Xcode's Metal Toolchain:
+#   xcodebuild -downloadComponent MetalToolchain
+for bundle in "$BIN_DIR"/*.bundle; do
+  [[ -e "$bundle" ]] && cp -R "$bundle" "$APP/Contents/Resources/"
+done
+if ! find "$APP/Contents/Resources" -name default.metallib | grep -q .; then
+  echo "error: MLX Metal shaders missing (install the Metal Toolchain, see above)" >&2
+  exit 1
+fi
 
 IDENTITY="${CODESIGN_IDENTITY:-$(security find-identity -v -p codesigning | awk -F'"' '/Apple Development|Developer ID Application/ {print $2; exit}')}"
 

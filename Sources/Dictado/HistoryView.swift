@@ -62,6 +62,10 @@ struct HistoryView<Header: View>: View {
                     HistoryRow(item: item, copied: copiedID == item.id) { copy(item) }
                         .contextMenu {
                             Button("Copiar") { copy(item) }
+                            if let original = item.originalText {
+                                // The AI editor changed it: the transcription is kept too.
+                                Button("Copiar lo que dije, sin editar") { copy(item, text: original) }
+                            }
                             Button("Borrar", role: .destructive) { delete(item) }
                         }
                         .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity),
@@ -107,9 +111,9 @@ struct HistoryView<Header: View>: View {
         summary = HistorySummary.Data(count: (try? history.count()) ?? 0, recent: all)
     }
 
-    private func copy(_ item: Dictation) {
+    private func copy(_ item: Dictation, text: String? = nil) {
         NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(item.text, forType: .string)
+        NSPasteboard.general.setString(text ?? item.text, forType: .string)
         withAnimation { copiedID = item.id }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
             if copiedID == item.id { withAnimation { copiedID = nil } }

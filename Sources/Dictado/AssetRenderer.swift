@@ -85,8 +85,26 @@ enum AssetRenderer {
     @discardableResult
     private static func renderMainWindow(to dir: URL, appearance: NSAppearance.Name, name: String,
                                          section: MainSection = .dictations) throws -> NSImage {
+        let rep = try captureWindow(appearance: appearance, section: section)
+        guard let data = rep.representation(using: .png, properties: [:]),
+              let cgImage = rep.cgImage else { throw RenderError.empty(name) }
+        try data.write(to: dir.appendingPathComponent("\(name).png"))
+
+        // Same window on the portfolio background, with rounded corners and shadow.
+        let image = NSImage(cgImage: cgImage, size: rep.size)
+        try save(WindowShot(image: image), dir: dir, name: "\(name)-mockup", scale: 2)
+        return image
+    }
+
+    /// The real window (AppKit + SwiftUI) drawn off screen at 2x, with demo
+    /// data in an in-memory history. `contentHeight` can be taller than a
+    /// screen, to scroll through a long section in the demo film.
+    static func captureWindow(appearance: NSAppearance.Name, section: MainSection,
+                              dictations: [Dictation] = DemoData.dictations(),
+                              contentHeight: CGFloat = 760) throws -> NSBitmapImageRep {
+        RenderingMode.drawAsActive = true
         let controller = AppController(historyURL: nil)
-        for dictation in DemoData.dictations().reversed() {
+        for dictation in dictations.reversed() {
             _ = try controller.history?.insert(dictation)
         }
         controller.simulateReadyForRendering()
@@ -96,14 +114,14 @@ enum AssetRenderer {
         let window = MainWindowController.makeWindow(controller: controller, model: model)
         window.setFrameAutosaveName("")
         window.appearance = NSAppearance(named: appearance)
-        window.setContentSize(NSSize(width: 960, height: 760))
+        window.setContentSize(NSSize(width: 960, height: contentHeight))
         window.setFrameOrigin(NSPoint(x: -20_000, y: -20_000))
         window.orderFrontRegardless()
+        window.makeKey()                                           // controls drawn active, not greyed
         RunLoop.main.run(until: Date().addingTimeInterval(1.5))   // let SwiftUI lay out and load
         window.makeFirstResponder(nil)
         RunLoop.main.run(until: Date().addingTimeInterval(0.3))
 
-        // Draw the whole window (title bar included) at 2x.
         let scale: CGFloat = 2
         guard let frameView = window.contentView?.superview,
               let rep = NSBitmapImageRep(
@@ -111,19 +129,12 @@ enum AssetRenderer {
                 pixelsWide: Int(frameView.bounds.width * scale), pixelsHigh: Int(frameView.bounds.height * scale),
                 bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
                 colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else {
-            throw RenderError.empty(name)
+            throw RenderError.empty("window")
         }
         rep.size = frameView.bounds.size
         frameView.cacheDisplay(in: frameView.bounds, to: rep)
         window.orderOut(nil)
-        guard let data = rep.representation(using: .png, properties: [:]),
-              let cgImage = rep.cgImage else { throw RenderError.empty(name) }
-        try data.write(to: dir.appendingPathComponent("\(name).png"))
-
-        // Same window on the portfolio background, with rounded corners and shadow.
-        let image = NSImage(cgImage: cgImage, size: frameView.bounds.size)
-        try save(WindowShot(image: image), dir: dir, name: "\(name)-mockup", scale: 2)
-        return image
+        return rep
     }
 
     private static func save<V: View>(_ view: V, dir: URL, name: String, scale: CGFloat) throws {

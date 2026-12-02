@@ -98,7 +98,7 @@ struct HowToView: View {
                 note(symbol: "lock", title: "Privado",
                      text: "El audio no se guarda en disco ni sale del Mac. No hay cuentas, servidores ni suscripción.")
                 note(symbol: "bolt", title: "Rápido",
-                     text: "El modelo se queda cargado en memoria: unos 0,6 s para una frase y alrededor de 1 s para 15 s de voz.")
+                     text: "Transcribe mientras hablas: al soltar la tecla solo queda el último trozo. Menos de 1 s, dure el dictado 10 segundos o 5 minutos.")
                 note(symbol: "clock.arrow.circlepath", title: "Con memoria",
                      text: "Cada dictado se guarda en el historial de este Mac. Puedes copiarlo o borrarlo cuando quieras.")
             }
@@ -108,6 +108,7 @@ struct HowToView: View {
                 tip("¿No aparece la píldora al pulsar ⌥?", "Revisa el permiso de Accesibilidad en Ajustes.")
                 tip("¿La píldora sale pero no escribe nada?", "Revisa el permiso de micrófono.")
                 tip("¿La primera vez tarda mucho?", "El modelo se prepara una sola vez, unos 2 minutos.")
+                tip("¿Tarda más si hablo sin parar?", "Un poco. Dictado corta en tus pausas; si no las hay, corta cada 12–16 s igualmente. Con la limpieza con IA activada, súmale 1–2 s.")
             }
         }
     }
@@ -210,7 +211,10 @@ struct SettingsView: View {
     @ObservedObject var controller: AppController
     @AppStorage(AppearanceMode.defaultsKey) private var appearance: AppearanceMode = .system
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
+    @AppStorage(AppController.paragraphsKey) private var paragraphs = true
+    @AppStorage(AppController.editingKey) private var aiEditing = true
     @State private var confirmDelete = false
+    @State private var confirmDeleteModel = false
     @State private var count = 0
 
     var body: some View {
@@ -228,7 +232,7 @@ struct SettingsView: View {
                 row("Abrir al iniciar sesión", detail: "Dictado arranca discreto en la barra de menús.") {
                     Toggle("Abrir al iniciar sesión", isOn: $launchAtLogin)
                         .labelsHidden()
-                        .toggleStyle(.switch)
+                        .toggleStyle(AppSwitchStyle())
                 }
             }
 
@@ -241,11 +245,47 @@ struct SettingsView: View {
             }
 
             group("Transcripción") {
+                row("Separar en párrafos", detail: "Una pausa larga al acabar una frase empieza un párrafo nuevo.") {
+                    Toggle("Separar en párrafos", isOn: $paragraphs)
+                        .labelsHidden()
+                        .toggleStyle(AppSwitchStyle())
+                }
+                divider
                 value("Modelo", "Whisper large-v3 turbo · 632 MB")
                 divider
                 value("Dónde", "En este Mac, sin conexión")
                 divider
                 value("Estado", controller.statusMessage(for: controller.modelStatus) ?? "Listo")
+            }
+
+            group("Limpieza con IA") {
+                Text("Un segundo modelo, en este Mac, quita muletillas y correcciones sobre la marcha y da formato: listas y párrafos. Nunca añade palabras: si lo intenta, se pega lo que dijiste. Es opcional.")
+                    .font(Theme.text(12.5))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 13)
+                divider
+                if controller.editorStatus == .notDownloaded || isDownloading {
+                    row("Modelo Qwen3.5 4B", detail: "Ocupa 3 GB en disco. Se descarga una vez y después funciona sin internet.") {
+                        editorStatus
+                    }
+                } else {
+                    row("Limpiar y dar formato", detail: "Desactívalo cuando necesites la memoria para otras apps. Se puede cambiar también desde el menú de la barra superior.") {
+                        Toggle("Limpiar y dar formato", isOn: $aiEditing)
+                            .labelsHidden()
+                            .toggleStyle(AppSwitchStyle())
+                    }
+                    divider
+                    row("Memoria y tiempo", detail: "Mientras está cargado usa unos 3,6 GB de memoria. Se libera a los 2 minutos sin dictar, o al momento si lo desactivas. Al soltar la tecla añade 1–2 s en los dictados que necesitan formato.") {
+                        editorStatus
+                    }
+                    divider
+                    row("Modelo descargado", detail: "3 GB en ~/Library/Application Support/Dictado/LLM.") {
+                        Button("Borrar…", role: .destructive) { confirmDeleteModel = true }
+                            .buttonStyle(.bordered)
+                    }
+                }
             }
 
             group("Historial") {
@@ -267,12 +307,53 @@ struct SettingsView: View {
         }
         .onAppear(perform: refreshCount)
         .onChange(of: controller.historyVersion) { refreshCount() }
+        .onChange(of: aiEditing) { _, enabled in controller.setEditing(enabled) }
+        .confirmationDialog("¿Borrar el modelo de la limpieza con IA?", isPresented: $confirmDeleteModel) {
+            Button("Borrar 3 GB", role: .destructive) { controller.deleteEditorModel() }
+        } message: {
+            Text("Se puede volver a descargar cuando quieras.")
+        }
         .confirmationDialog("¿Borrar todo el historial?", isPresented: $confirmDelete) {
             Button(count == 1 ? "Borrar 1 dictado" : "Borrar \(count) dictados", role: .destructive) {
                 controller.deleteAllHistory()
             }
         } message: {
             Text("Se borra de este Mac y no se puede deshacer.")
+        }
+    }
+
+    private var isDownloading: Bool {
+        if case .downloading = controller.editorStatus { return true }
+        return false
+    }
+
+    @ViewBuilder private var editorStatus: some View {
+        switch controller.editorStatus {
+        case .notDownloaded:
+            Button("Descargar (3 GB)") { controller.downloadEditor() }
+                .buttonStyle(.borderedProminent)
+        case .downloading(let fraction):
+            HStack(spacing: 8) {
+                ProgressView(value: fraction).frame(width: 90)
+                Text("\(Int(fraction * 100)) %").font(Theme.text(12).monospacedDigit()).foregroundStyle(.secondary)
+            }
+        case .loading:
+            HStack(spacing: 6) {
+                ProgressView().controlSize(.small)
+                Text("Cargando…").font(Theme.text(12)).foregroundStyle(.secondary)
+            }
+        case .ready:
+            Label("En memoria", systemImage: "memorychip")
+                .font(Theme.text(12.5, .medium))
+                .foregroundStyle(.secondary)
+        case .idle:
+            Text("Sin cargar")
+                .font(Theme.text(12.5, .medium))
+                .foregroundStyle(.secondary)
+        case .failed(let message):
+            Button("Reintentar") { controller.downloadEditor() }
+                .buttonStyle(.bordered)
+                .help(message)
         }
     }
 
@@ -372,6 +453,8 @@ struct AboutView: View {
                     credit("WhisperKit", "Transcripción en el Neural Engine", "argmax · MIT")
                     Divider().padding(.leading, 16)
                     credit("Whisper large-v3 turbo", "El modelo de voz", "OpenAI · MIT")
+                    Divider().padding(.leading, 16)
+                    credit("Qwen3.5 4B + MLX", "El editor que limpia y da formato", "Qwen · Apache 2.0 · Apple · MIT")
                     Divider().padding(.leading, 16)
                     credit("Instrument Serif", "La tipografía de los títulos", "SIL OFL")
                 }

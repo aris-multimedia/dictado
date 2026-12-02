@@ -1,0 +1,194 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import settings from '../assets/shots/app-limpieza-oscuro.png';
+
+// A real behaviour of the editor (bench/editor): fillers and a self-correction
+// go, the enumeration becomes a list, no word is added.
+const before =
+  'Vale, pues, o sea, revisa el componente del historial, ¿vale? Y quedamos el martes, ah no, perdona, el miércoles. Y tengo que comprar huevos, harina, azúcar, cacao y nata.';
+// Exactly what Dictado pastes for `before` (checked with `Dictado --edit-run pipeline`).
+const after = 'Revisa el componente del historial. Quedamos el miércoles. Tengo que comprar:';
+const items = ['Huevos', 'Harina', 'Azúcar', 'Cacao', 'Nata'];
+
+const points = [
+  {
+    icon: 'shield-check',
+    title: 'No puede inventar',
+    text: 'Cada edición se comprueba en código antes de pegarla: solo puede quitar palabras y cambiar el formato. Si el modelo cambia o añade alguna, se restaura lo que dijiste.',
+  },
+  {
+    icon: 'paragraph',
+    title: 'Párrafos con sentido',
+    text: 'Al soltar la tecla, lee el texto entero y decide dónde cambia la idea. Una pausa para pensar ya no parte una frase.',
+  },
+  {
+    icon: 'toggle-right',
+    title: 'Opcional, y se apaga en un clic',
+    text: 'El modelo (3 GB) solo se descarga si lo pides. Mientras dictas usa unos 3,6 GB de memoria; desde el menú de la barra superior lo apagas y la libera al momento.',
+  },
+  {
+    icon: 'timer',
+    title: 'Un segundo más',
+    text: 'Edita mientras hablas, así que al soltar solo queda el último trozo: unos 2–3 s en dictados largos. Los cortos, como un «vale», no se editan.',
+  },
+];
+---
+<section id="limpieza" class="section cleanup" aria-labelledby="cleanup-title">
+  <div class="wrap">
+    <div class="cleanup-head reveal">
+      <h2 id="cleanup-title">Y si quieres, lo pone en limpio.</h2>
+      <p class="lead">
+        La limpieza con IA es un segundo modelo, Qwen3.5 4B, que también funciona en tu Mac. Quita muletillas y
+        correcciones sobre la marcha, y pone en lista lo que enumeras. Es opcional: sin él, Dictado sigue transcribiendo
+        igual de rápido y ocupa muy poca memoria.
+      </p>
+    </div>
+
+    <div class="compare reveal" aria-label="Ejemplo de la limpieza con IA">
+      <figure class="side said">
+        <figcaption>Lo que dices</figcaption>
+        <p>{before}</p>
+      </figure>
+      <Icon name="arrow-right" size={28} class="compare-arrow" />
+      <figure class="side pasted">
+        <figcaption>Lo que se pega</figcaption>
+        <p>{after}</p>
+        <ul>
+          {items.map((item) => <li>{item}</li>)}
+        </ul>
+      </figure>
+    </div>
+
+    <div class="cleanup-grid">
+      <ul class="cleanup-points">
+        {points.map((p, i) => (
+          <li class="reveal" style={`transition-delay:${(i % 2) * 70}ms`}>
+            <Icon name={p.icon} size={34} weight="light" class="point-icon" />
+            <div>
+              <h3>{p.title}</h3>
+              <p class="muted">{p.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div class="window cleanup-shot reveal">
+        <Image src={settings} alt="Ajustes de Dictado, grupo Limpieza con IA: interruptor, memoria y tiempo, y el modelo descargado" widths={[600, 900, 1360]} sizes="(max-width: 960px) 92vw, 600px" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cleanup-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px 64px;
+    align-items: end;
+  }
+
+  .compare {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+    margin-top: clamp(48px, 6vw, 72px);
+  }
+
+  .compare :global(.compare-arrow) {
+    color: var(--coral);
+  }
+
+  .side {
+    margin: 0;
+    padding: 28px;
+    border-radius: var(--radius);
+    border: 1px solid var(--hairline);
+    background: var(--card);
+    height: 100%;
+  }
+
+  .side figcaption {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .said p {
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .pasted p {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .pasted p + p {
+    margin-top: 10px;
+  }
+
+  .pasted ul {
+    margin: 6px 0 0;
+    padding-left: 20px;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .pasted li::marker {
+    color: var(--coral);
+  }
+
+  .cleanup-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 48px clamp(48px, 6vw, 96px);
+    align-items: center;
+    margin-top: clamp(56px, 7vw, 96px);
+  }
+
+  .cleanup-points {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 28px;
+  }
+
+  .cleanup-points li {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    gap: 18px;
+  }
+
+  .cleanup-points :global(.point-icon) {
+    color: var(--coral);
+  }
+
+  .cleanup-points h3 {
+    font-size: 17px;
+    margin-bottom: 4px;
+  }
+
+  .cleanup-points p {
+    font-size: 15.5px;
+  }
+
+  @media (max-width: 960px) {
+    .cleanup-head,
+    .cleanup-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .compare {
+      grid-template-columns: 1fr;
+    }
+
+    .compare :global(.compare-arrow) {
+      transform: rotate(90deg);
+      justify-self: center;
+    }
+  }
+</style>

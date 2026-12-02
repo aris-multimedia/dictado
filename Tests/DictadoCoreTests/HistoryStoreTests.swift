@@ -1,4 +1,5 @@
 import Foundation
+import SQLite3
 import Testing
 @testable import DictadoCore
 
@@ -8,6 +9,41 @@ struct HistoryStoreTests {
         Dictation(createdAt: Date(timeIntervalSince1970: seconds), text: text,
                   audioSeconds: 3.2, latencyMs: 640, appName: app,
                   appBundleID: "com.example.\(app)", language: "es")
+    }
+
+    @Test func keepsTheOriginalTranscriptionNextToTheEdit() throws {
+        let store = try HistoryStore(url: nil)
+        var edited = sample("Compra:\n- huevos\n- leche", at: 1)
+        edited.originalText = "Eh, compra huevos y leche, ¿vale?"
+        try store.insert(edited)
+        try store.insert(sample("Gracias.", at: 2))
+        let rows = try store.recent()
+        #expect(rows[0].originalText == nil)
+        #expect(rows[1].originalText == "Eh, compra huevos y leche, ¿vale?")
+    }
+
+    @Test func upgradesADatabaseFromVersion01() throws {
+        // A v0.1 history, without the original_text column.
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("dictado-\(UUID()).sqlite")
+        defer { try? FileManager.default.removeItem(at: url) }
+        var db: OpaquePointer?
+        #expect(sqlite3_open(url.path, &db) == SQLITE_OK)
+        let old = """
+            CREATE TABLE dictations (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at REAL NOT NULL,
+              text TEXT NOT NULL, audio_seconds REAL NOT NULL, latency_ms INTEGER NOT NULL,
+              app_name TEXT, app_bundle_id TEXT, language TEXT);
+            INSERT INTO dictations (created_at, text, audio_seconds, latency_ms) VALUES (1, 'antiguo', 2, 500);
+            """
+        #expect(sqlite3_exec(db, old, nil, nil, nil) == SQLITE_OK)
+        sqlite3_close(db)
+
+        let store = try HistoryStore(url: url)
+        try store.insert(sample("nuevo", at: 2))
+        let rows = try store.recent()
+        #expect(rows.map(\.text) == ["nuevo", "antiguo"])
+        #expect(rows[1].originalText == nil)
+        // Opening it again does not try to add the column twice.
+        _ = try HistoryStore(url: url)
     }
 
     @Test func insertAndReadBackNewestFirst() throws {

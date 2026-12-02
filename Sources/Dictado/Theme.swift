@@ -204,3 +204,26 @@ enum Author {
         return image
     }()
 }
+
+// MARK: - Switch
+
+/// The native macOS switch. Off screen (portfolio images, demo film) the
+/// window is never active and the native switch is drawn greyed out as if
+/// it were off, so there it is drawn by hand with the same shape and colour.
+struct AppSwitchStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        if RenderingMode.drawAsActive {
+            Capsule()
+                .fill(configuration.isOn ? Theme.accent : Color.gray.opacity(0.35))
+                .frame(width: 38, height: 22)
+                .overlay(alignment: configuration.isOn ? .trailing : .leading) {
+                    Circle()
+                        .fill(Color.white)
+                        .shadow(color: .black.opacity(0.25), radius: 1, y: 0.5)
+                        .padding(2)
+                }
+        } else {
+            Toggle(configuration).toggleStyle(.switch)
+        }
+    }
+}

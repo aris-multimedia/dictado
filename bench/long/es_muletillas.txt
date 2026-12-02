@@ -1,0 +1,3 @@
+Mónica|Vale, pues, o sea, lo que quiero es que revises el componente del historial, ¿vale? Y que añadas un test para comprobar que las fechas se guardan bien.
+Mónica|Oye, quedamos el martes, ah no, perdona, el miércoles a las cinco en la cafetería de siempre.
+Mónica|Me voy al supermercado porque quiero hacer un pastel, así que tengo que comprar huevos, harina, azúcar, cacao y nata.

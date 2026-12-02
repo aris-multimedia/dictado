@@ -11,6 +11,7 @@ const toc = [
   ['abrir', '3. Abrir la primera vez'],
   ['permisos', '4. Dar permisos'],
   ['modelo', '5. Esperar al modelo'],
+  ['limpieza', 'Limpieza con IA (opcional)'],
   ['dictar', '6. Dictar'],
   ['problemas', 'Problemas frecuentes'],
   ['actualizar', 'Actualizar'],
@@ -49,7 +50,7 @@ const toc = [
           <ul>
             <li>Mac con chip Apple: M1 o posterior. No funciona en Mac con Intel.</li>
             <li>macOS 14 Sonoma o posterior.</li>
-            <li>Unos 1,5 GB libres: la app y el modelo de voz.</li>
+            <li>Alrededor de 1 GB libre para la app y el modelo de voz. Si activas la limpieza con IA, 3 GB más.</li>
             <li>Conexión a internet solo la primera vez, para descargar el modelo.</li>
           </ul>
         </section>
@@ -123,6 +124,34 @@ shasum -a 256 -c Dictado-{release.version}.dmg.sha256</code></pre>
             <li>Lo prepara para el Neural Engine de tu Mac. Tarda unos 2 minutos y macOS lo guarda para la próxima vez.</li>
           </ol>
           <p>Cuando el icono cambia a una onda, está lista. Las siguientes veces arranca en unos segundos y funciona sin internet.</p>
+        </section>
+
+        <section id="limpieza">
+          <h2>Limpieza con IA (opcional)</h2>
+          <p>
+            Dictado puede pasar tus dictados por un segundo modelo, Qwen3.5 4B, que también funciona en tu Mac: quita
+            muletillas y correcciones sobre la marcha, pone en lista lo que enumeras y decide los párrafos leyendo el
+            texto entero. Nunca añade palabras: cada edición se comprueba antes de pegarla y, si el modelo cambia algo
+            que no dijiste, se restaura.
+          </p>
+          <ol>
+            <li>Abre Dictado y ve a <strong>Ajustes ▸ Limpieza con IA</strong>.</li>
+            <li>Pulsa <strong>Descargar (3 GB)</strong>. Se descarga una sola vez; después funciona sin internet.</li>
+            <li>Activa <strong>Limpiar y dar formato</strong>. También lo puedes activar o desactivar desde el menú de la barra superior.</li>
+          </ol>
+          <div class="table">
+            <table>
+              <thead><tr><th scope="col">Qué cuesta</th><th scope="col">Cuánto</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Disco</strong></td><td>3 GB, en <code>~/Library/Application Support/Dictado/LLM</code>. Se puede borrar desde Ajustes.</td></tr>
+                <tr><td><strong>Memoria</strong></td><td>Unos 3,6 GB mientras dictas. Se libera a los 2 minutos sin dictar, o al momento si lo desactivas.</td></tr>
+                <tr><td><strong>Tiempo</strong></td><td>1–2 s más al soltar la tecla en dictados largos. Los cortos (menos de 6 palabras) no se editan.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            En el historial, con clic derecho sobre un dictado editado, puedes copiar <em>lo que dijiste, sin editar</em>.
+          </p>
         </section>
 
         <section id="dictar">
