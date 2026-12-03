@@ -1,7 +1,7 @@
 # 0008. Listas con el modelo local de Apple, verificadas por código (descartada)
 
 - **Fecha**: 2026-11-30
-- **Estado**: Descartada tras probarla y revertida el mismo día (ver "Revisión" al final). La [ADR 0003](0003-alcance-v1.md) sigue vigente.
+- **Estado**: Descartada tras probarla y revertida el mismo día (ver "Revisión" al final). La idea se retomó con otro enfoque en la v0.2: la [ADR 0013](0013-editor-de-texto-con-ia.md) añade la limpieza con IA como opción, con un modelo distinto (Qwen3.5 4B) y un verificador en código.
 - **Proyecto**: Dictado por voz
 
 ## Contexto

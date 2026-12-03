@@ -1,7 +1,7 @@
 # 0003. Alcance de la v1: dictado e historial
 
 - **Fecha**: 2026-11-30
-- **Estado**: Aceptada. Se probó añadir un modelo local para formatear listas ([ADR 0008](0008-listas-con-modelo-de-apple.md)) y se descartó: esta decisión sigue vigente.
+- **Estado**: Aceptada para la v0.1; modificada en la v0.2 por la [ADR 0013](0013-editor-de-texto-con-ia.md). La versión base sigue usando un solo modelo (Whisper), pero la v0.2 añade un segundo modelo **opcional**, la limpieza con IA, que el usuario descarga y activa desde Ajustes. Antes se probó un modelo para formatear listas ([ADR 0008](0008-listas-con-modelo-de-apple.md)) y se descartó.
 - **Proyecto**: Dictado por voz
 
 ## Contexto
