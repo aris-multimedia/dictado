@@ -9,7 +9,7 @@ export const REPO = 'aris-multimedia/dictado';
 export const REPO_URL = `https://github.com/${REPO}`;
 
 export interface Release {
-  version: string; // "0.1.0"
+  version: string; // "0.2.1"
   date: Date;
   dmgUrl: string;
   dmgSizeMB: number;
@@ -18,11 +18,11 @@ export interface Release {
 }
 
 const FALLBACK: Release = {
-  version: '0.1.0',
-  date: new Date('2026-12-01'),
-  dmgUrl: `${REPO_URL}/releases/download/v0.1.0/Dictado-0.1.0.dmg`,
-  dmgSizeMB: 2.1,
-  sha256Url: `${REPO_URL}/releases/download/v0.1.0/Dictado-0.1.0.dmg.sha256`,
+  version: '0.2.1',
+  date: new Date('2026-12-08'),
+  dmgUrl: `${REPO_URL}/releases/download/v0.2.1/Dictado-0.2.1.dmg`,
+  dmgSizeMB: 16.1,
+  sha256Url: `${REPO_URL}/releases/download/v0.2.1/Dictado-0.2.1.dmg.sha256`,
   pageUrl: `${REPO_URL}/releases/latest`,
 };
 

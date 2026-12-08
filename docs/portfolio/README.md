@@ -4,7 +4,7 @@
 
 Material en bruto para redactar la página pública del proyecto y la explicación de 3 minutos. Se va ampliando en cada sesión.
 
-**Para actualizar el portfolio (v0.2):** [PROMPT-PORTFOLIO.md](PROMPT-PORTFOLIO.md) tiene el texto listo para pasárselo a quien mantiene el portfolio. Incluye qué ha cambiado, las cifras, la historia, los enlaces y la lista de recursos. Las capturas de la v0.2, en oscuro y en claro, están en [img/v0.2/](img/v0.2/). El vídeo es [video/demo.mp4](video/demo.mp4).
+**Para actualizar el portfolio (v0.2.1):** [PROMPT-PORTFOLIO.md](PROMPT-PORTFOLIO.md) tiene el texto listo para pasárselo a quien mantiene el portfolio. Incluye qué ha cambiado, las cifras, la historia, los enlaces y la lista de recursos. Las capturas de la v0.2, en oscuro y en claro, están en [img/v0.2/](img/v0.2/). El vídeo es [video/demo.mp4](video/demo.mp4).
 
 ## Imágenes (`img/`)
 
@@ -51,6 +51,7 @@ Construí una alternativa local y gratuita a Wispr Flow para Mac. Antes de escri
 
 ## Hallazgos que cuentan bien en una entrevista
 
+- **Diagnosticar sin adivinar (v0.2.1).** Tras un reposo la píldora dejaba de verse, aunque el dictado funcionaba. Sin permiso para capturar la pantalla, se leyó el estado de la ventana en el servidor de ventanas: estaba "visible" en tres escritorios (Spaces) y en ninguno de los que se veían. Causa: macOS renueva los escritorios al despertar y la app, que creaba la ventana una sola vez, confiaba en `isVisible`. Arreglo: recolocarla en cada dictado y reconstruirla si no está en el escritorio activo ([incidencia 0001](../incidencias/0001-pildora-invisible-tras-reposo.md)).
 - **El modelo sabía hacerlo; lo usábamos mal.** Una lista de la compra dictada salía con comas. Repitiendo la edición se vio que, con la frase sola, el modelo hacía la lista perfecta; dentro de 100 palabras, no. Solución: el código detecta las enumeraciones y se las da al modelo una a una, con instrucciones propias y con ejemplos de lo que *no* es una lista. Las listas de la batería pasaron de 4/6 a 6/6 sin inventar ninguna.
 - **La memoria también es experiencia de usuario.** 3,6 GB para limpiar texto no pueden ser obligatorios en una app de dictado. El editor pasó a ser opcional: se descarga si quieres, se apaga desde el menú cuando necesitas la memoria y la libera al momento.
 - **Que la IA no pueda inventar, en vez de pedirle que no lo haga.** El editor de texto es un modelo de lenguaje, y los modelos inventan. En lugar de confiar en las instrucciones, cada edición pasa por un verificador en código: solo puede quitar palabras y cambiar el formato (con dos excepciones comprobables). En la batería de pruebas atrapó al modelo de Apple añadiendo frases a una instrucción y traduciendo el catalán al castellano, y a Qwen cambiando "status" por "estado".

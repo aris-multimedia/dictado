@@ -6,6 +6,18 @@ Copia todo lo que hay debajo de la línea y pásaselo a quien mantiene el portfo
 
 Actualiza en mi portfolio todo lo que habla de **Dictado**: la tarjeta de la sección de proyectos y, si existe, su página de proyecto. Si la página no existe, créala siguiendo el estilo del resto del portfolio. Todo en castellano. No inventes cifras ni funciones: usa solo lo que hay aquí.
 
+## Novedad: versión 0.2.1 (2026-12-08)
+
+El caso de estudio ya describe la v0.2. Solo hay que añadir esto:
+
+- **Versión:** donde ponga "v0.2", pasa a "v0.2.1".
+- **En "Algunas cosas solo aparecieron al usar el producto real"**, añade un punto:
+
+  > **La píldora desaparecía después de un reposo.** El dictado seguía funcionando, pero la píldora no salía en ninguna pantalla. Sin poder capturar la pantalla, leí el estado de la ventana en el servidor de ventanas de macOS: estaba "mostrada", pero en escritorios (Spaces) que nadie miraba. Al despertar, macOS renueva los escritorios, y la app, que creaba la ventana una sola vez, confiaba en que seguía visible. Ahora la recoloca en cada dictado, la reconstruye si no está en el escritorio activo y anota dónde la pone.
+
+- **En "La historia"** puedes usar la lección: *no confiar en el estado que la app guarda sobre el sistema; una app que vive días en segundo plano tiene que volver a comprobar su sitio en cada uso*.
+- **Enlace al informe:** https://github.com/aris-multimedia/dictado/blob/main/docs/incidencias/0001-pildora-invisible-tras-reposo.md
+
 ## Qué es Dictado
 
 Una app de dictado por voz para Mac, gratis y de código abierto:
@@ -45,6 +57,7 @@ Lo interesante para un puesto de Forward Deployed Engineer es el criterio, no so
 - **Benchmark antes de decidir.** El motor de transcripción y el modelo del editor se eligieron con datos (5 candidatos y la misma prueba para todos), no por intuición.
 - **Que la IA no pueda inventar, en lugar de pedirle que no lo haga.** Un verificador en código y una reparación que conserva el trabajo útil del modelo.
 - **El benchmark encontró un fallo oculto:** la versión anterior perdía un párrafo entero en dictados que mezclaban idiomas.
+- **Diagnosticar sin adivinar (v0.2.1).** La píldora desaparecía tras un reposo. Antes de tocar código se demostró la causa con los metadatos del servidor de ventanas: la ventana estaba "visible" en escritorios que nadie miraba. Informe completo en el enlace de arriba.
 - **Saber dónde parar.** Un modelo pequeño en local no llega al nivel de los servicios en la nube. En lugar de añadir modelos más grandes y más memoria, el editor quedó como extra opcional y la versión base sigue siendo ligera.
 
 ## Enlaces

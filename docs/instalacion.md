@@ -59,7 +59,7 @@ En **Ajustes ▸ Limpieza con IA ▸ Descargar (3 GB)**, Dictado descarga un seg
 
 - **Nunca añade palabras.** Si lo intenta, se pega lo que dijiste.
 - **Funciona sin internet** una vez descargado.
-- **Memoria:** ocupa unos 3,6 GB mientras dictas y la libera tras 5 minutos sin uso.
+- **Memoria:** ocupa unos 3,6 GB mientras dictas y la libera tras 2 minutos sin dictar, o al momento si la desactivas.
 - **Se puede desactivar** con el interruptor de Ajustes.
 
 ## 6. Dictar
@@ -76,6 +76,7 @@ El texto aparece donde esté el cursor y queda en el portapapeles por si quieres
 |---|---|
 | El atajo no hace nada | Revisa que Dictado esté activado en *Accesibilidad* (o *Control de dispositivos y acceso a datos*). Si ya lo estaba, quítalo de la lista con el botón **−**, vuelve a abrir Dictado y actívalo de nuevo. |
 | "Falta el permiso de micrófono" | *Ajustes del Sistema → Privacidad y seguridad → Micrófono* → activa Dictado. |
+| Escribe, pero la píldora no aparece | Pasaba hasta la 0.2.0 después de suspender el Mac, sobre todo con monitores externos: macOS renovaba los escritorios y la píldora se quedaba en uno que no estabas viendo. Corregido en la 0.2.1 ([incidencia 0001](incidencias/0001-pildora-invisible-tras-reposo.md)). Con una versión anterior, actualiza o cierra y vuelve a abrir Dictado. |
 | Choca con otra app de dictado | Si usas Wispr Flow u otra app con ⌥ como atajo, cámbialo o ciérrala. |
 | ⌥ + tecla escribe símbolos raros | No debería: si pulsas otra tecla en los primeros 300 ms, Dictado entiende que es una combinación (como ⌥2 = @) y no graba. Si te pasa, avísame. |
 

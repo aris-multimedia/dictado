@@ -1,4 +1,5 @@
 import AppKit
+import OSLog
 import DictadoCore
 import SwiftUI
 
@@ -17,14 +18,52 @@ final class RecordingPanelController {
 
     private var panel: NSPanel?
     private var hideWorkItem: DispatchWorkItem?
+    private var observers: [(NotificationCenter, NSObjectProtocol)] = []
+    private let log = Logger(subsystem: "dev.dictado.mac", category: "pill")
 
     static let panelSize = NSSize(width: 380, height: 84)
+
+    init() {
+        // After sleep or a display change macOS renews the Spaces, and a panel
+        // created earlier can stay attached to the old ones: AppKit still
+        // reports it as visible, but it is on no Space the user is looking
+        // at (v0.2.1, docs/incidencias/0001). Throwing the panel away on these
+        // events and building a fresh one on the next dictation is what
+        // restarting the app used to fix by hand.
+        let workspace = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.didWakeNotification,
+                     NSWorkspace.screensDidWakeNotification,
+                     NSWorkspace.activeSpaceDidChangeNotification] {
+            observe(workspace, name)
+        }
+        observe(.default, NSApplication.didChangeScreenParametersNotification)
+    }
+
+    private func observe(_ center: NotificationCenter, _ name: Notification.Name) {
+        let token = center.addObserver(forName: name, object: nil, queue: .main) { [weak self] note in
+            MainActor.assumeIsolated { self?.resetPanel(reason: note.name.rawValue) }
+        }
+        observers.append((center, token))
+    }
+
+    /// Drops the panel unless it is in use; the next `show` builds a new one.
+    private func resetPanel(reason: String) {
+        guard panel != nil, !wantsVisible else { return }
+        log.info("pill reset (\(reason, privacy: .public))")
+        discardPanel()
+    }
+
+    private func discardPanel() {
+        panel?.orderOut(nil)
+        panel?.contentView = nil
+        panel = nil
+    }
 
     func showRecording(mode: RecordingMode) {
         model.elapsed = 0
         model.resetLevels()
         model.content = .recording(mode)
-        show()
+        show(newDictation: true)
     }
 
     func showTranscribing() {
@@ -46,27 +85,38 @@ final class RecordingPanelController {
     /// Animates the pill out, then removes the panel from the screen.
     func hide() {
         hideWorkItem?.cancel()
+        wantsVisible = false
         model.visible = false
         let item = DispatchWorkItem { [weak self] in
-            guard let self, !self.model.visible else { return }
+            guard let self, !self.wantsVisible else { return }
             self.panel?.orderOut(nil)
         }
         hideWorkItem = item
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: item)
     }
 
-    private func show(autoHideAfter seconds: TimeInterval? = nil) {
+    /// Whether the pill should be on screen. `model.visible` follows it one
+    /// run loop turn later (for the animation), so a `hide` that arrives in
+    /// between must not be undone by the pending update.
+    private var wantsVisible = false
+
+    private func show(newDictation: Bool = false, autoHideAfter seconds: TimeInterval? = nil) {
         hideWorkItem?.cancel()
-        let panel = self.panel ?? makePanel()
-        self.panel = panel
-        if !panel.isVisible {
-            position(panel)
-            panel.orderFrontRegardless()
+        // Every new dictation places the pill again on the screen and Space
+        // the user is looking at. Neither `isVisible` nor `model.visible` is
+        // trusted for this: after sleep both can be true for a panel that is
+        // on no visible Space.
+        if newDictation || !wantsVisible {
+            place()
         }
+        wantsVisible = true
         if !model.visible {
             // Next run loop turn, so SwiftUI sees the change and runs the
             // insertion animation instead of drawing the pill already in place.
-            DispatchQueue.main.async { self.model.visible = true }
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.wantsVisible else { return }
+                self.model.visible = true
+            }
         }
 
         if let seconds {
@@ -74,6 +124,25 @@ final class RecordingPanelController {
             hideWorkItem = item
             DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: item)
         }
+    }
+
+    /// Puts the panel at the bottom of the current screen and in front. If it
+    /// still is not on the active Space, it is a stale panel: build a new one.
+    private func place() {
+        let panel = self.panel ?? makePanel()
+        self.panel = panel
+        position(panel)
+        panel.orderFrontRegardless()
+        if !panel.isOnActiveSpace {
+            log.info("pill was not on the active Space; rebuilding it")
+            discardPanel()
+            let fresh = makePanel()
+            self.panel = fresh
+            position(fresh)
+            fresh.orderFrontRegardless()
+        }
+        let shown = self.panel
+        log.info("pill shown: onActiveSpace=\(shown?.isOnActiveSpace ?? false), screen=\(shown?.screen?.localizedName ?? "none", privacy: .public)")
     }
 
     private func makePanel() -> NSPanel {
