@@ -27,7 +27,7 @@
           <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
           <span class="notes-title">Nota sin título</span>
         </div>
-        <div class="notes-body" id="try-output" aria-live="polite">
+        <div class="notes-body" id="try-output">
           <p class="notes-placeholder">Lo que dictes aparecerá aquí<span class="caret" aria-hidden="true"></span></p>
         </div>
       </div>
@@ -35,7 +35,7 @@
       <div class="try-pill-slot">
         <div class="pill try-pill" id="try-pill" hidden></div>
       </div>
-      <p class="sr-only" id="try-status" aria-live="assertive"></p>
+      <p class="sr-only" id="try-status" role="status" aria-live="polite"></p>
 
       <button class="try-key" id="try-key" type="button">
         <span class="keycap try-keycap" aria-hidden="true">⌥</span>
@@ -44,18 +44,20 @@
           <span>Suelta para pegar</span>
         </span>
       </button>
-      <p class="try-hint" id="try-hint" aria-live="polite"></p>
+      <p class="try-hint" id="try-hint"></p>
     </div>
   </div>
 </section>
 
 <script>
-  const PHRASES = [
-    'Revisa el README y dime qué falta para publicar la primera versión.',
-    "Bon dia! Us passo l'enllaç a la presentació de dijous.",
-    'Can you check why the CI pipeline only fails on macOS?',
-    'Apunta: llamar al taller a las cinco y mandar las fotos del presupuesto.',
-    'Haz un commit con el mensaje fix hotkey state machine y súbelo a la rama.',
+  // An email, a chat message, a note and a prompt, in the three languages it is tested in.
+  const PHRASES: { text: string; lang?: string }[] = [
+    { text: 'Hola Marta, te paso las fotos de la reforma. Si te encaja, quedamos el jueves para verlo.' },
+    { text: "Bon dia! Us passo l'enllaç a la presentació de dijous.", lang: 'ca' },
+    { text: 'Llego en diez minutos, pedidme un café con leche.' },
+    { text: 'Can you check why the CI pipeline only fails on macOS?', lang: 'en' },
+    { text: 'Apunta: llamar al taller a las cinco y mandar las fotos del presupuesto.' },
+    { text: 'Revisa el README y dime qué falta para publicar la primera versión.' },
   ];
   const BAR_COUNT = 17;
   const TAP_MS = 300; // like the app: a shorter press is a shortcut, not dictation
@@ -106,8 +108,14 @@
     pill.innerHTML = '';
   }
 
-  function say(text: string) {
+  function say(text: string, phrase?: { text: string; lang?: string }) {
     status.textContent = text;
+    if (phrase) {
+      const span = document.createElement('span');
+      span.textContent = phrase.text;
+      if (phrase.lang) span.lang = phrase.lang;
+      status.append(' ', span);
+    }
   }
 
   // Fake voice levels: a slow "syllable" rhythm times an envelope that is
@@ -147,7 +155,7 @@
     handsFree = true;
     renderPill('hands');
     hint.textContent = 'Manos libres: pulsa ⌥ otra vez, o ✓, para terminar.';
-    say('Manos libres');
+    say('Manos libres. Pulsa ⌥ derecha otra vez, o el botón Terminar y pegar, para acabar.');
   }
 
   function cancel(message = '') {
@@ -180,9 +188,11 @@
     const placeholder = output.querySelector('.notes-placeholder');
     placeholder?.remove();
     output.querySelector('.caret')?.remove();
+    const phrase = PHRASES[phraseIndex++ % PHRASES.length];
     const p = document.createElement('p');
     p.className = 'pasted';
-    p.textContent = PHRASES[phraseIndex++ % PHRASES.length];
+    p.textContent = phrase.text;
+    if (phrase.lang) p.lang = phrase.lang;
     const caret = document.createElement('span');
     caret.className = 'caret';
     caret.setAttribute('aria-hidden', 'true');
@@ -191,7 +201,7 @@
     while (output.children.length > 4) output.firstElementChild?.remove();
     state = 'done';
     renderPill('done');
-    say('Pegado');
+    say('Pegado:', phrase);
     doneTimer = window.setTimeout(() => {
       if (state === 'done') {
         state = 'idle';

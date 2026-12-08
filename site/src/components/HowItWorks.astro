@@ -65,7 +65,7 @@ const steps = [
     </div>
 
     <div class="pipeline reveal" aria-labelledby="pipeline-title">
-      <h3 id="pipeline-title" class="pipeline-title">Qué pasa entre que sueltas la tecla y aparece el texto</h3>
+      <h3 id="pipeline-title" class="pipeline-title">Qué pasa desde que empiezas a hablar hasta que aparece el texto</h3>
       <ol class="steps">
         {steps.map((s) => (
           <li class="step">
@@ -226,7 +226,8 @@ const steps = [
       grid-template-columns: 1fr 1fr;
     }
 
-    .step:nth-child(3) {
+    /* Same selector shape as .step + .step, so this reset wins once Astro scopes both. */
+    .step + .step:nth-child(3) {
       padding-left: 0;
       border-left: 0;
     }

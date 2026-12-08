@@ -6,7 +6,7 @@ Dictado por voz para Mac: mantienes pulsada una tecla, hablas y el texto aparece
 
 **Web:** [dictado-mac.vercel.app](https://dictado-mac.vercel.app), con descarga, guía de instalación y una demo que se puede probar en el navegador.
 
-**Estado**: v0.2.1, en uso diario por su autor. Transcribe mientras hablas (menos de 1 s al soltar, aunque hables 5 minutos), separa en párrafos y, opcionalmente, limpia el texto con una IA local. [Descargar la última versión](https://github.com/aris-multimedia/dictado/releases/latest).
+**Estado**: v0.2.1, en uso diario por su autor. Transcribe mientras hablas (en torno a 1 s al soltar, dure el dictado 10 segundos o 5 minutos), separa en párrafos y, opcionalmente, limpia el texto con una IA local. [Descargar la última versión](https://github.com/aris-multimedia/dictado/releases/latest).
 
 ## Problema
 
@@ -100,6 +100,7 @@ El código se divide en dos módulos: **DictadoCore** (lógica pura, sin AppKit,
 | [0009](docs/decisiones/0009-marca-aris-y-liquid-glass.md) | Menú lateral, modo oscuro y Liquid Glass (la marca de Aris como identidad se sustituyó por la 0010) | Página única con pie, ventana de Ajustes aparte |
 | [0012](docs/decisiones/0012-transcripcion-mientras-se-habla.md) | Transcribir mientras se habla (segmentador propio por pausas + cola) y párrafos por las pausas, sin contexto entre trozos | Transcribir todo al soltar, `AudioStreamTranscriber` de WhisperKit, pasar el texto anterior como contexto (traducía al cambiar de idioma) |
 | [0013](docs/decisiones/0013-editor-de-texto-con-ia.md) | Editor con IA local (Qwen3.5 4B con MLX) que quita muletillas y correcciones y da formato; verificación y reparación en código para que nunca añada palabras | Modelo de Apple (traduce el catalán, se inventa listas), Qwen3-4B, Gemma 4, Qwen3.5-2B, reescritura libre, modelo en la nube |
+| [0014](docs/decisiones/0014-revision-web-con-impeccable.md) | Revisión de la web con Impeccable: corregir datos, fallos, accesibilidad y móvil; latencia contada como «en torno a 1 s» | Rediseñar la identidad visual en el mismo cambio (aplazado), dejar las cifras hasta el rediseño |
 | [0011](docs/decisiones/0011-web-del-producto.md) | Web del producto en `site/`: Astro estático en Vercel, descarga leída de GitHub al compilar, sin analítica ni cookies | Next.js, HTML a mano, GitHub Pages, repositorio aparte |
 | [0008](docs/decisiones/0008-listas-con-modelo-de-apple.md) | **Descartada:** formatear listas con el modelo local de Apple. Se implementó, se probó y se revirtió: quien lee los dictados suele ser otro modelo, que entiende las comas | Mantenerla con interruptor, reglas y comandos de voz |
 
@@ -146,7 +147,7 @@ Fallos encontrados en el uso real, con su diagnóstico y su arreglo:
 
 ## Cuánto tarda
 
-- **Sin limpieza con IA:** menos de 1 s al soltar la tecla, dure el dictado 10 segundos o 5 minutos, porque los trozos se transcriben mientras se habla. Si hablas sin pausas, Dictado corta igualmente cada 12–16 s.
+- **Sin limpieza con IA:** en torno a 1 s al soltar la tecla (0,9–1,5 s medidos), dure el dictado 10 segundos o 5 minutos, porque los trozos se transcriben mientras se habla. Las frases cortas, en menos de un segundo. Si hablas sin pausas, Dictado corta igualmente cada 12–16 s.
 - **Con limpieza con IA:** unos 2–3 s en total en los dictados largos. El último trozo se transcribe y se edita, y una pasada final lee el texto entero para decidir dónde van los párrafos. Los dictados de menos de 6 palabras no se editan.
 - **La primera vez:** unos 2 minutos para preparar el modelo de voz. Al editor le cuesta 1–2 s cargarse si llevaba más de 2 minutos sin usarse, y ese tiempo se solapa con el habla.
 - **Opcional:** Apple Developer Program (99 $/año) solo para quitar el aviso de "desarrollador no identificado" al instalar.

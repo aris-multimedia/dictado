@@ -7,7 +7,10 @@ import Wave from '../components/Wave.astro';
     <Wave class="nf-wave" />
     <h1>Aquí no hay nada que transcribir.</h1>
     <p class="lead">La página que buscas no existe o ha cambiado de sitio.</p>
-    <a class="btn btn-primary" href="/">Volver al inicio</a>
+    <div class="nf-actions">
+      <a class="btn btn-primary" href="/">Volver al inicio</a>
+      <a class="btn btn-quiet" href="/instalar/">Guía de instalación</a>
+    </div>
   </section>
 </Base>
 
@@ -22,6 +25,12 @@ import Wave from '../components/Wave.astro';
   .nf :global(.nf-wave) {
     width: 96px;
     color: var(--ink);
+  }
+
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
   }
 
   .nf h1 {

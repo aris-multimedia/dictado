@@ -10,9 +10,9 @@ const engines = [
 ];
 const max = 1100;
 const figures = [
-  { value: '< 1 s', label: 'al soltar la tecla, aunque hayas hablado 5 minutos: transcribe mientras hablas' },
-  { value: '3', label: 'idiomas en la misma frase: castellano, catalán e inglés, sin elegir nada' },
-  { value: '3,2 %', label: 'de palabras con error en el benchmark, frente al 4,2 % de la alternativa' },
+  { value: '≈ 1 s', label: 'al soltar la tecla, dure el dictado 10 segundos o 5 minutos: transcribe mientras hablas' },
+  { value: '3', label: 'idiomas mezclados en la misma frase sin elegir nada: castellano, catalán e inglés' },
+  { value: '3,2 %', label: 'de palabras con error en el benchmark, frente al 4,2 % de whisper.cpp' },
   { value: '0 €', label: 'hoy y siempre. Sin versión de pago' },
 ];
 ---
@@ -20,7 +20,7 @@ const figures = [
   <div class="wrap">
     <div class="speed-grid">
       <div class="speed-copy reveal">
-        <h2 id="speed-title">Antes de que vuelvas la vista, ya está escrito.</h2>
+        <h2 id="speed-title">Sueltas la tecla y ya está escrito.</h2>
         <p class="lead">
           Dictado usa Whisper large-v3 turbo, el modelo de voz abierto de OpenAI, comprimido para el Neural Engine de los
           chips de Apple. Mientras hablas, corta el audio en tus pausas y transcribe cada trozo en segundo plano: al
@@ -186,7 +186,8 @@ const figures = [
       grid-template-columns: 1fr 1fr;
     }
 
-    .figure:nth-child(3) {
+    /* Same selector shape as .figure + .figure, so this reset wins once Astro scopes both. */
+    .figure + .figure:nth-child(3) {
       padding-left: 0;
       border-left: 0;
     }
@@ -197,6 +198,24 @@ const figures = [
   }
 
   @media (max-width: 480px) {
+    .figures {
+      grid-template-columns: 1fr;
+    }
+
+    .figure + .figure {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .figure + .figure,
+    .figure + .figure:nth-child(n + 3) {
+      padding-top: 28px;
+    }
+
+    .figure dd {
+      max-width: 36ch;
+    }
+
     .bench {
       padding: 22px;
     }

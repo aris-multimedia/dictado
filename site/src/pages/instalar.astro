@@ -11,8 +11,8 @@ const toc = [
   ['abrir', '3. Abrir la primera vez'],
   ['permisos', '4. Dar permisos'],
   ['modelo', '5. Esperar al modelo'],
-  ['limpieza', 'Limpieza con IA (opcional)'],
   ['dictar', '6. Dictar'],
+  ['limpieza', 'Limpieza con IA (opcional)'],
   ['problemas', 'Problemas frecuentes'],
   ['actualizar', 'Actualizar'],
   ['desinstalar', 'Desinstalar'],
@@ -79,7 +79,7 @@ shasum -a 256 -c Dictado-{release.version}.dmg.sha256</code></pre>
         <section id="abrir">
           <h2>3. Abrir la primera vez</h2>
           <p>
-            Dictado es gratuita y no está notarizada por Apple, un trámite que cuesta 99 $ al año. Por eso macOS la bloquea
+            Dictado es gratis y no está notarizada por Apple, un trámite que cuesta 99 $ al año. Por eso macOS la bloquea
             la primera vez que la abres:
           </p>
           <ol>
@@ -126,34 +126,6 @@ shasum -a 256 -c Dictado-{release.version}.dmg.sha256</code></pre>
           <p>Cuando el icono cambia a una onda, está lista. Las siguientes veces arranca en unos segundos y funciona sin internet.</p>
         </section>
 
-        <section id="limpieza">
-          <h2>Limpieza con IA (opcional)</h2>
-          <p>
-            Dictado puede pasar tus dictados por un segundo modelo, Qwen3.5 4B, que también funciona en tu Mac: quita
-            muletillas y correcciones sobre la marcha, pone en lista lo que enumeras y decide los párrafos leyendo el
-            texto entero. Nunca añade palabras: cada edición se comprueba antes de pegarla y, si el modelo cambia algo
-            que no dijiste, se restaura.
-          </p>
-          <ol>
-            <li>Abre Dictado y ve a <strong>Ajustes ▸ Limpieza con IA</strong>.</li>
-            <li>Pulsa <strong>Descargar (3 GB)</strong>. Se descarga una sola vez; después funciona sin internet.</li>
-            <li>Activa <strong>Limpiar y dar formato</strong>. También lo puedes activar o desactivar desde el menú de la barra superior.</li>
-          </ol>
-          <div class="table">
-            <table>
-              <thead><tr><th scope="col">Qué cuesta</th><th scope="col">Cuánto</th></tr></thead>
-              <tbody>
-                <tr><td><strong>Disco</strong></td><td>3 GB, en <code>~/Library/Application Support/Dictado/LLM</code>. Se puede borrar desde Ajustes.</td></tr>
-                <tr><td><strong>Memoria</strong></td><td>Unos 3,6 GB mientras dictas. Se libera a los 2 minutos sin dictar, o al momento si lo desactivas.</td></tr>
-                <tr><td><strong>Tiempo</strong></td><td>1–2 s más al soltar la tecla en dictados largos. Los cortos (menos de 6 palabras) no se editan.</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p>
-            En el historial, con clic derecho sobre un dictado editado, puedes copiar <em>lo que dijiste, sin editar</em>.
-          </p>
-        </section>
-
         <section id="dictar">
           <h2>6. Dictar</h2>
           <div class="table">
@@ -169,6 +141,34 @@ shasum -a 256 -c Dictado-{release.version}.dmg.sha256</code></pre>
           <p>
             El texto aparece donde esté el cursor y queda también en el portapapeles, por si lo quieres pegar en otro sitio.
             Todos tus dictados quedan en la ventana de Dictado (ábrela desde el menú o desde Aplicaciones), con buscador.
+          </p>
+        </section>
+
+        <section id="limpieza">
+          <h2>Limpieza con IA (opcional)</h2>
+          <p>
+            Dictado puede pasar tus dictados por un segundo modelo, Qwen3.5 4B, que también funciona en tu Mac: quita
+            muletillas y correcciones sobre la marcha, pone en lista lo que enumeras y decide los párrafos leyendo el
+            texto entero. Nunca añade palabras: cada edición se comprueba antes de pegarla y, si el modelo cambia algo
+            que no dijiste, se restaura.
+          </p>
+          <ol>
+            <li>Abre Dictado y ve a <strong>Ajustes → Limpieza con IA</strong>.</li>
+            <li>Pulsa <strong>Descargar (3 GB)</strong>. Se descarga una sola vez; después funciona sin internet.</li>
+            <li>Activa <strong>Limpiar y dar formato</strong>. También lo puedes activar o desactivar desde el menú de la barra superior.</li>
+          </ol>
+          <div class="table">
+            <table>
+              <thead><tr><th scope="col">Qué cuesta</th><th scope="col">Cuánto</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Disco</strong></td><td>3 GB, en <code>~/Library/Application Support/Dictado/LLM</code>. Se puede borrar desde Ajustes.</td></tr>
+                <tr><td><strong>Memoria</strong></td><td>Unos 3,6 GB mientras dictas. Se libera a los 2 minutos sin dictar, o al momento si lo desactivas.</td></tr>
+                <tr><td><strong>Tiempo</strong></td><td>1–2 s más al soltar la tecla en dictados largos. Los cortos (menos de 6 palabras) no se editan.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            En el historial, con clic derecho sobre un dictado editado, puedes copiar <em>lo que dijiste, sin editar</em>.
           </p>
         </section>
 
@@ -189,7 +189,7 @@ shasum -a 256 -c Dictado-{release.version}.dmg.sha256</code></pre>
             </div>
             <div>
               <dt>La primera vez tarda mucho</dt>
-              <dd>Es normal: está descargando y preparando el modelo. Pasa una sola vez y suele tardar unos 2 minutos más la descarga.</dd>
+              <dd>Es normal: está descargando el modelo (632 MB) y preparándolo para tu Mac. Pasa una sola vez: unos 2 minutos, más lo que tarde la descarga.</dd>
             </div>
             <div>
               <dt>Choca con otra app de dictado</dt>
@@ -227,10 +227,11 @@ shasum -a 256 -c Dictado-{release.version}.dmg.sha256</code></pre>
 
         <section id="compilar">
           <h2>Compilar desde el código</h2>
-          <p>Si prefieres no instalar un binario descargado, compílala tú. Necesitas Xcode 16 o posterior.</p>
+          <p>Si prefieres no instalar un binario descargado, compílala tú. Necesitas Xcode 27 o posterior: con Xcode 26 no compilan los shaders de Metal de MLX, el motor de la limpieza con IA.</p>
           <pre><code>git clone {REPO_URL}.git
 cd dictado
 ./scripts/setup-signing.sh   # una vez: certificado local para conservar los permisos
+xcodebuild -downloadComponent MetalToolchain   # una vez: MLX compila shaders de Metal
 swift test                   # tests
 ./scripts/build-app.sh       # genera build/Dictado.app
 open build/Dictado.app</code></pre>
@@ -311,7 +312,7 @@ open build/Dictado.app</code></pre>
   }
 
   .prose {
-    max-width: var(--text-max);
+    max-width: 66ch;
   }
 
   .prose section + section {
@@ -326,6 +327,13 @@ open build/Dictado.app</code></pre>
   .prose p,
   .prose li {
     font-size: 17px;
+  }
+
+  /* About 75 characters a line in San Francisco (ch is wider than its average letter). */
+  .prose p,
+  .prose li,
+  .issues dd {
+    max-width: 34em;
   }
 
   .prose p + p,

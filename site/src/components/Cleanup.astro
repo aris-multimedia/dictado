@@ -15,7 +15,7 @@ const points = [
   {
     icon: 'shield-check',
     title: 'No puede inventar',
-    text: 'Cada edición se comprueba en código antes de pegarla: solo puede quitar palabras y cambiar el formato. Si el modelo cambia o añade alguna, se restaura lo que dijiste.',
+    text: 'Cada edición se comprueba en código antes de pegarla: solo puede quitar palabras y cambiar el formato. Si el modelo cambia o añade alguna, se restaura lo que dijiste. Por eso es prudente: si duda, deja la muletilla antes que borrar algo que dijiste.',
   },
   {
     icon: 'paragraph',
@@ -29,15 +29,15 @@ const points = [
   },
   {
     icon: 'timer',
-    title: 'Un segundo más',
-    text: 'Edita mientras hablas, así que al soltar solo queda el último trozo: unos 2–3 s en dictados largos. Los cortos, como un «vale», no se editan.',
+    title: 'Uno o dos segundos más',
+    text: 'Edita mientras hablas, así que al soltar solo queda el último trozo: 1–2 s más, unos 2–3 s en total en dictados largos. Los cortos, como un «vale», no se editan.',
   },
 ];
 ---
 <section id="limpieza" class="section cleanup" aria-labelledby="cleanup-title">
   <div class="wrap">
     <div class="cleanup-head reveal">
-      <h2 id="cleanup-title">Y si quieres, lo pone en limpio.</h2>
+      <h2 id="cleanup-title">Y si quieres, lo pasa a limpio.</h2>
       <p class="lead">
         La limpieza con IA es un segundo modelo, Qwen3.5 4B, que también funciona en tu Mac. Quita muletillas y
         correcciones sobre la marcha, y pone en lista lo que enumeras. Es opcional: sin él, Dictado sigue transcribiendo
@@ -174,6 +174,7 @@ const points = [
 
   .cleanup-points p {
     font-size: 15.5px;
+    max-width: 34em;
   }
 
   @media (max-width: 960px) {

@@ -65,6 +65,7 @@ const jsonLd = {
       <slot />
     </main>
     <Footer release={release} />
+    <p class="toast" role="status" aria-live="polite" hidden></p>
 
     <script>
       // Fade sections in as they enter the viewport (skipped with reduced motion).
@@ -84,6 +85,38 @@ const jsonLd = {
           { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
         );
         items.forEach((el) => io.observe(el));
+      }
+
+      // On a phone or tablet a .dmg is useless: the download buttons send the link
+      // to the visitor's Mac instead (share sheet, or copy as a fallback).
+      const ua = navigator.userAgent;
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      if (isMobile) {
+        const toast = document.querySelector<HTMLElement>('.toast')!;
+        let toastTimer = 0;
+        const notify = (text: string) => {
+          toast.textContent = text;
+          toast.hidden = false;
+          clearTimeout(toastTimer);
+          toastTimer = window.setTimeout(() => (toast.hidden = true), 4000);
+        };
+        const pageUrl = `${location.origin}/`;
+        document.querySelectorAll<HTMLElement>('[data-mobile-only]').forEach((el) => (el.hidden = false));
+        document.querySelectorAll<HTMLAnchorElement>('[data-download]').forEach((link) => {
+          link.addEventListener('click', async (e) => {
+            e.preventDefault();
+            try {
+              if (navigator.share) {
+                await navigator.share({ title: 'Dictado para Mac', text: 'Dictado por voz para Mac, local y gratis', url: pageUrl });
+                return;
+              }
+              await navigator.clipboard.writeText(pageUrl);
+              notify('Enlace copiado. Ábrelo en tu Mac para descargar Dictado.');
+            } catch (error) {
+              if ((error as DOMException).name !== 'AbortError') notify(`Dictado es para Mac: abre ${pageUrl} en tu Mac.`);
+            }
+          });
+        });
       }
     </script>
   </body>

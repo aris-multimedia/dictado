@@ -110,10 +110,12 @@ const logo = arisLogo.replace(/<\?xml[^>]*>/, '').replace('<svg', '<svg aria-hid
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 8px;
+    gap: 4px;
   }
 
   ul a {
+    display: inline-block;
+    padding-block: 2px;
     color: var(--ink);
     text-decoration: none;
   }
@@ -136,6 +138,7 @@ const logo = arisLogo.replace(/<\?xml[^>]*>/, '').replace('<svg', '<svg aria-hid
 
   .credit {
     display: inline-flex;
+    min-height: 28px;
     align-items: center;
     gap: 8px;
     color: var(--muted);

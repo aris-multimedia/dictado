@@ -54,7 +54,7 @@
     --accent-btn-hover: #f26d50;
     --on-accent: #1c1a18;        /* tinta sobre coral: 5,1:1 */
 
-    --band: #131110;
+    --band: #2a2724;             /* más claro que el papel: en oscuro, la banda se separa por luz */
     --shadow-window: 0 0 0 1px rgb(246 243 238 / 0.08), 0 24px 48px -18px rgb(0 0 0 / 0.7),
       0 8px 16px -8px rgb(0 0 0 / 0.4);
   }
@@ -144,13 +144,16 @@ h2 {
 }
 
 h3 {
+  text-wrap: balance;
   font-size: 19px;
   line-height: 1.3;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
-p {
+p,
+li,
+dd {
   text-wrap: pretty;
 }
 
@@ -213,7 +216,7 @@ code {
   font-size: clamp(18px, 1.6vw, 21px);
   line-height: 1.5;
   color: var(--muted);
-  max-width: 62ch;
+  max-width: 34em;
 }
 
 .muted {
@@ -264,6 +267,28 @@ code {
 
 .btn .icon {
   flex: none;
+}
+
+/* ---------- Aviso flotante (móvil: enlace copiado) ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 60;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  transform: translateX(-50%);
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: var(--pill);
+  color: #fff;
+  font-size: 15px;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.28);
+}
+
+.toast[hidden] {
+  display: none;
 }
 
 /* ---------- Keycaps (como en la app) ---------- */
@@ -336,7 +361,8 @@ code {
   transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.reveal.in {
+.reveal.in,
+.reveal:focus-within {
   opacity: 1;
   transform: none;
 }

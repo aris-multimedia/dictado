@@ -13,8 +13,8 @@ const { release } = Astro.props;
 
     <div class="hero-row">
       <p class="lead hero-lead">
-        Dictado convierte tu voz en texto en cualquier app del Mac, en menos de un segundo aunque hables cinco minutos.
-        Sin internet, sin cuenta y sin pagar: el audio no sale de tu ordenador. Y si quieres, lo deja en limpio.
+        Dictado convierte tu voz en texto en cualquier app del Mac. Al soltar la tecla tarda en torno a un segundo, dure
+        el dictado diez segundos o cinco minutos. Sin internet, sin cuenta y sin pagar: el audio no sale de tu ordenador. Y si quieres, lo pasa a limpio.
       </p>
 
       <div class="hero-cta">
@@ -25,6 +25,9 @@ const { release } = Astro.props;
           </a>
           <a class="btn btn-quiet btn-lg" href="#pruebalo">Probarlo aquí</a>
         </div>
+        <p class="hero-mobile-note" data-mobile-only hidden>
+          Estás en un móvil y Dictado es para Mac: pulsa el botón y envíate el enlace para abrirlo allí.
+        </p>
         <p class="hero-meta">
           Versión {release.version} · {formatSize(release.dmgSizeMB)} · macOS 14 o posterior, Mac con chip Apple
         </p>
@@ -37,14 +40,19 @@ const { release } = Astro.props;
           class="hero-video"
           src="/video/dictado-hero.mp4"
           poster="/video/dictado-hero-poster.jpg"
-          width="1182"
-          height="844"
+          width="1600"
+          height="1000"
           muted
           loop
           playsinline
           preload="metadata"
           aria-describedby="hero-video-desc"
         ></video>
+        <button class="hero-pause" type="button" aria-pressed="false" hidden>
+          <span class="hero-pause-icon" data-icon="pause"><Icon name="pause" size={16} weight="fill" /></span>
+          <span class="hero-pause-icon" data-icon="play" hidden><Icon name="play" size={16} weight="fill" /></span>
+          <span class="sr-only">Pausar la animación</span>
+        </button>
       </div>
       <figcaption id="hero-video-desc" class="sr-only">
         Animación hecha con las vistas reales de Dictado y datos de ejemplo: mientras se mantiene la tecla aparece la
@@ -53,7 +61,7 @@ const { release } = Astro.props;
 
       <div class="hero-note" aria-hidden="true">
         <span class="hero-note-check"><Icon name="check" size={14} weight="bold" /></span>
-        <span><strong>Menos de 1 s al soltar</strong><br />Aunque hables 5 minutos</span>
+        <span><strong>≈ 1 s al soltar</strong><br />Dure 10 segundos o 5 minutos</span>
       </div>
     </figure>
   </div>
@@ -61,16 +69,44 @@ const { release } = Astro.props;
 
 <script>
   // Autoplay only while visible and only if the visitor hasn't asked for less motion.
+  // A visible pause button keeps the loop under the visitor's control (WCAG 2.2.2).
   const video = document.querySelector<HTMLVideoElement>('.hero-video');
-  if (video) {
+  const pause = document.querySelector<HTMLButtonElement>('.hero-pause');
+  if (video && pause) {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    if (reduce.matches) {
+    const label = pause.querySelector('.sr-only')!;
+    const [pauseIcon, playIcon] = pause.querySelectorAll<HTMLElement>('.hero-pause-icon');
+    let pausedByUser = false;
+    let visible = false;
+
+    const showNativeControls = () => {
       video.controls = true;
-    } else if ('IntersectionObserver' in window) {
+      pause.hidden = true;
+    };
+    const sync = () => {
+      pause.setAttribute('aria-pressed', String(pausedByUser));
+      label.textContent = pausedByUser ? 'Reproducir la animación' : 'Pausar la animación';
+      pauseIcon.hidden = pausedByUser;
+      playIcon.hidden = !pausedByUser;
+    };
+    const update = () => {
+      if (visible && !pausedByUser) video.play().catch(showNativeControls);
+      else video.pause();
+    };
+
+    if (reduce.matches || !('IntersectionObserver' in window)) {
+      showNativeControls();
+    } else {
+      pause.hidden = false;
+      pause.addEventListener('click', () => {
+        pausedByUser = !pausedByUser;
+        sync();
+        update();
+      });
       new IntersectionObserver(
         ([entry]) => {
-          if (entry.isIntersecting) video.play().catch(() => (video.controls = true));
-          else video.pause();
+          visible = entry.isIntersecting;
+          update();
         },
         { threshold: 0.25 },
       ).observe(video);
@@ -122,6 +158,43 @@ const { release } = Astro.props;
     color: var(--muted);
   }
 
+  .hero-mobile-note {
+    max-width: 42ch;
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  .hero-pause {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0.5px solid rgb(255 255 255 / 0.18);
+    border-radius: 999px;
+    background: rgb(15 15 15 / 0.72);
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+
+  .hero-pause:hover {
+    background: rgb(15 15 15 / 0.9);
+  }
+
+  .hero-pause[hidden],
+  .hero-pause-icon[hidden] {
+    display: none;
+  }
+
+  .hero-pause-icon {
+    display: inline-flex;
+  }
+
   .hero-media {
     position: relative;
     margin: clamp(48px, 6vw, 80px) 0 0;
@@ -132,7 +205,8 @@ const { release } = Astro.props;
     overflow: hidden;
     box-shadow: var(--shadow-window);
     background: #2a2622;
-    aspect-ratio: 1182 / 844;
+    aspect-ratio: 1600 / 1000;
+    position: relative;
     max-width: 1180px;
     margin-inline: auto;
   }
@@ -171,8 +245,8 @@ const { release } = Astro.props;
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    background: #1f9d55;
-    color: #fff;
+    background: var(--ink);
+    color: var(--paper);
   }
 
   @media (max-width: 900px) {

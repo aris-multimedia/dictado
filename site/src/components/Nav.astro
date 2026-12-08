@@ -16,6 +16,7 @@ const links = [
   { href: '/instalar/', label: 'Instalar' },
   { href: `${home}#preguntas`, label: 'Preguntas' },
 ];
+const current = Astro.url.pathname.replace(/\/?$/, '/');
 ---
 <header class="nav">
   <div class="wrap nav-inner">
@@ -24,13 +25,21 @@ const links = [
       <span>Dictado</span>
     </a>
 
-    <nav aria-label="Principal">
+    <nav id="nav-panel" aria-label="Principal">
       <ul class="nav-links">
-        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        {links.map((l) => (
+          <li><a href={l.href} aria-current={l.href === current ? 'page' : undefined}>{l.label}</a></li>
+        ))}
+        <li class="nav-links-gh"><a href={REPO_URL}>Código en GitHub</a></li>
       </ul>
     </nav>
 
     <div class="nav-actions">
+      <button class="nav-menu" type="button" aria-expanded="false" aria-controls="nav-panel">
+        <span class="nav-menu-icon" data-icon="open"><Icon name="list" size={22} /></span>
+        <span class="nav-menu-icon" data-icon="close" hidden><Icon name="x" size={22} /></span>
+        <span class="sr-only">Menú</span>
+      </button>
       <a class="nav-gh" href={REPO_URL} aria-label="Código en GitHub">
         <Icon name="github-logo" size={22} />
       </a>
@@ -41,6 +50,33 @@ const links = [
     </div>
   </div>
 </header>
+
+<script>
+  // Small screens: the links live in a panel behind the menu button.
+  const header = document.querySelector<HTMLElement>('.nav')!;
+  const button = header.querySelector<HTMLButtonElement>('.nav-menu')!;
+  const panel = header.querySelector<HTMLElement>('#nav-panel')!;
+  const [openIcon, closeIcon] = button.querySelectorAll<HTMLElement>('.nav-menu-icon');
+
+  function setOpen(open: boolean) {
+    header.classList.toggle('open', open);
+    button.setAttribute('aria-expanded', String(open));
+    openIcon.hidden = open;
+    closeIcon.hidden = !open;
+  }
+
+  button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+  panel.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) setOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && header.classList.contains('open')) {
+      setOpen(false);
+      button.focus();
+    }
+  });
+  matchMedia('(min-width: 861px)').addEventListener('change', (e) => e.matches && setOpen(false));
+</script>
 
 <style>
   .nav {
@@ -102,6 +138,41 @@ const links = [
     background: var(--hover);
   }
 
+  .nav-links a[aria-current='page'] {
+    background: var(--hover);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+  }
+
+  .nav-links-gh,
+  .nav-menu {
+    display: none;
+  }
+
+  .nav-menu {
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .nav-menu:hover {
+    background: var(--hover);
+  }
+
+  .nav-menu-icon {
+    display: inline-flex;
+  }
+
+  .nav-menu-icon[hidden] {
+    display: none;
+  }
+
   .nav-actions {
     display: flex;
     align-items: center;
@@ -128,10 +199,53 @@ const links = [
   @media (max-width: 860px) {
     nav {
       display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      margin: 0;
+      padding: 8px var(--gutter) 16px;
+      background: var(--paper);
+      border-bottom: 1px solid var(--hairline);
+      box-shadow: 0 16px 24px -16px rgb(28 26 24 / 0.25);
+    }
+
+    .nav.open nav {
+      display: block;
+    }
+
+    .nav.open {
+      border-bottom-color: var(--hairline);
+    }
+
+    .nav-links {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .nav-links a {
+      padding: 13px 12px;
+      font-size: 17px;
+      border-radius: 10px;
+    }
+
+    .nav-links-gh {
+      display: block;
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px solid var(--hairline);
     }
 
     .nav-actions {
       margin-left: auto;
+    }
+
+    .nav-gh {
+      display: none;
+    }
+
+    .nav-menu {
+      display: inline-flex;
     }
   }
 </style>
