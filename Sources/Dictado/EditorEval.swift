@@ -1,11 +1,14 @@
+import Darwin
 import DictadoCore
 import Foundation
+import MLX
 
 /// Command-line tools to compare editor models on bench/editor (ADR 0013):
 ///
 ///     Dictado --editor-prompt                         # instructions as JSON, for other runners
 ///     Dictado --edit-run apple|mlx|pipeline cases.jsonl > out.jsonl
 ///     Dictado --edit-score cases.jsonl out.jsonl      # Markdown report
+///     Dictado --editor-memory                         # memory before/after releasing the MLX model
 ///
 /// MLX models are run by bench/editor/run_mlx.py with the same instructions;
 /// every backend is scored here, with the same `EditVerifier`.
@@ -27,6 +30,13 @@ enum EditorEval {
 
     static func runIfRequested() -> Bool {
         let args = CommandLine.arguments
+        if args.contains("--editor-memory") {
+            Task {
+                await memoryCheck()
+                exit(0)
+            }
+            return true
+        }
         if args.contains("--editor-prompt") {
             printPrompt()
             exit(0)
@@ -56,6 +66,46 @@ enum EditorEval {
         let json: [String: Any] = ["instructions": EditorPrompt.instructions, "user": styles]
         let data = try! JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .sortedKeys])
         print(String(data: data, encoding: .utf8)!)
+    }
+
+    // MARK: - Memory
+
+    /// Loads the MLX editor, edits one sentence, releases it and prints the
+    /// process footprint (what Activity Monitor shows) at each step, to check
+    /// that turning the editor off really gives the memory back (0.2.2).
+    private static func memoryCheck() async {
+        guard MLXEditor.isDownloaded else {
+            FileHandle.standardError.write("The editor model is not downloaded.\n".data(using: .utf8)!)
+            return
+        }
+        func row(_ step: String) {
+            let mb = { (bytes: Int) in bytes / 1_048_576 }
+            print("\(step.padding(toLength: 22, withPad: " ", startingAt: 0)) footprint \(mb(footprint())) MB · MLX active \(mb(Memory.activeMemory)) MB · MLX cache \(mb(Memory.cacheMemory)) MB")
+            fflush(stdout)
+        }
+        let mlx = MLXEditor()
+        row("start")
+        // Three rounds: the last buffers can be freed a moment after release()
+        // runs, and a single round once hid that.
+        for round in 1...3 {
+            _ = try? await mlx.edit("Eh, bueno, pues mañana te llamo, digo, el jueves.", style: .chat)
+            row("\(round). after an edit")
+            await mlx.release()
+            try? await Task.sleep(for: .seconds(2))
+            row("\(round). after release")
+        }
+    }
+
+    /// The process's physical footprint, the "Memory" column of Activity Monitor.
+    private static func footprint() -> Int {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<integer_t>.size)
+        let result = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
+            }
+        }
+        return result == KERN_SUCCESS ? Int(info.phys_footprint) : 0
     }
 
     // MARK: - Run

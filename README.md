@@ -6,7 +6,7 @@ Dictado por voz para Mac: mantienes pulsada una tecla, hablas y el texto aparece
 
 **Web:** [dictado-mac.vercel.app](https://dictado-mac.vercel.app), con descarga, guía de instalación y una demo que se puede probar en el navegador.
 
-**Estado**: v0.2.1, en uso diario por su autor. Transcribe mientras hablas (en torno a 1 s al soltar, dure el dictado 10 segundos o 5 minutos), separa en párrafos y, opcionalmente, limpia el texto con una IA local. [Descargar la última versión](https://github.com/aris-multimedia/dictado/releases/latest).
+**Estado**: v0.2.2, en uso diario por su autor. Transcribe mientras hablas (en torno a 1 s al soltar, dure el dictado 10 segundos o 5 minutos), separa en párrafos y, opcionalmente, limpia el texto con una IA local. [Descargar la última versión](https://github.com/aris-multimedia/dictado/releases/latest).
 
 ## Problema
 
@@ -75,7 +75,7 @@ flowchart LR
 | `SpeechSegmenter` | Corta el audio en trozos en las pausas naturales, mientras se graba | Cada trozo se transcribe en segundo plano mientras sigues hablando; al soltar solo queda el último ([ADR 0012](docs/decisiones/0012-transcripcion-mientras-se-habla.md)). Trozos contiguos: nunca se pierde audio |
 | `DictationStream` | Cola que transcribe los trozos en orden mientras se graba | Whisper va ~50 veces más rápido que el habla, así que nunca se queda atrás |
 | `TranscriptAssembler` | Une los trozos: párrafo tras una pausa larga al final de una frase, espacio en el resto | Repara las marcas de un corte a mitad de frase ("con Apple. que" → "con Apple, que") |
-| `MLXEditor` | Limpia y da formato a cada trozo con Qwen3.5 4B en la GPU, mientras Whisper usa el Neural Engine | El mejor de 5 modelos comparados en la [batería de pruebas](docs/benchmark.md#editor-con-ia-comparación-de-modelos-2026-12-02); se carga al dictar y se libera tras 2 min sin dictar ([ADR 0013](docs/decisiones/0013-editor-de-texto-con-ia.md)) |
+| `MLXEditor` | Limpia y da formato a cada trozo con Qwen3.5 4B en la GPU, mientras Whisper usa el Neural Engine | El mejor de 5 modelos comparados en la [batería de pruebas](docs/benchmark.md#editor-con-ia-comparación-de-modelos-2026-12-02); se carga al dictar y se libera tras 2 min sin dictar o al desactivarlo, vaciando también la reserva de memoria de MLX ([ADR 0013](docs/decisiones/0013-editor-de-texto-con-ia.md), [incidencia 0002](docs/incidencias/0002-memoria-del-editor-no-se-liberaba.md)) |
 | `EditVerifier` · `EditRepair` · `EditGuard` | Comprueban que la edición solo borra palabras y cambia el formato; si cambia o añade alguna, la restauran | Que el modelo *no pueda* inventar, en lugar de esperar que no lo haga |
 | `AudioGate` | Descarta toques accidentales y silencios | Whisper "alucina" frases de subtítulos ("Gracias por ver el vídeo") cuando recibe silencio |
 | `Transcriber` | WhisperKit con Whisper large-v3 turbo | El más rápido en el [benchmark](docs/benchmark.md): ~620 ms con el modelo en memoria |
@@ -111,6 +111,7 @@ Fallos encontrados en el uso real, con su diagnóstico y su arreglo:
 | # | Qué pasaba | Causa | Corregido en |
 |---|---|---|---|
 | [0001](docs/incidencias/0001-pildora-invisible-tras-reposo.md) | Tras un reposo, la píldora dejaba de verse aunque el dictado funcionaba | macOS renovaba los escritorios (Spaces) al despertar y la ventana, creada una sola vez, se quedaba en los antiguos; la app confiaba en `isVisible` | 0.2.1 |
+| [0002](docs/incidencias/0002-memoria-del-editor-no-se-liberaba.md) | Al apagar la limpieza con IA, Dictado seguía ocupando ~2,5 GB hasta cerrar la app | Al soltar el modelo, MLX guardaba sus 2,4 GB de memoria de GPU en una reserva propia y no los devolvía a macOS | 0.2.2 |
 
 ## Seguridad y privacidad
 
@@ -166,6 +167,12 @@ open build/Dictado.app
 ```
 
 Si la píldora no aparece, [scripts/diagnostics/](scripts/diagnostics/) tiene dos herramientas que leen el estado de su ventana sin capturar la pantalla ([incidencia 0001](docs/incidencias/0001-pildora-invisible-tras-reposo.md)).
+
+Para comprobar que el editor con IA devuelve la memoria al soltarse ([incidencia 0002](docs/incidencias/0002-memoria-del-editor-no-se-liberaba.md)):
+
+```bash
+"$(swift build -c release --show-bin-path)/Dictado" --editor-memory
+```
 
 La web del producto está en [site/](site/) (Astro). Se publica sola en Vercel con cada *push* a `main`:
 

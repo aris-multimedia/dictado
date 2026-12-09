@@ -6,11 +6,22 @@ Copia todo lo que hay debajo de la línea y pásaselo a quien mantiene el portfo
 
 Actualiza en mi portfolio todo lo que habla de **Dictado**: la tarjeta de la sección de proyectos y, si existe, su página de proyecto. Si la página no existe, créala siguiendo el estilo del resto del portfolio. Todo en castellano. No inventes cifras ni funciones: usa solo lo que hay aquí.
 
-## Novedad: versión 0.2.1 (2026-12-08)
+## Novedad: versión 0.2.2 (2026-12-09)
 
-El caso de estudio ya describe la v0.2. Solo hay que añadir esto:
+Si ya aplicaste la 0.2.1, solo hay que añadir esto:
 
-- **Versión:** donde ponga "v0.2", pasa a "v0.2.1".
+- **Versión:** donde ponga "v0.2.1" (o "v0.2"), pasa a "v0.2.2".
+- **En "Algunas cosas solo aparecieron al usar el producto real"**, añade un punto:
+
+  > **Apagar la IA no devolvía la memoria.** La limpieza con IA se puede apagar para recuperar memoria, pero al hacerlo Dictado seguía ocupando unos 2,5 GB. El código soltaba el modelo correctamente; el problema estaba debajo. MLX, la librería que lo ejecuta en la GPU, guarda la memoria que se libera en una reserva propia para reutilizarla y no la devuelve a macOS. Escribí una prueba que carga el modelo, lo suelta y mide la memoria en cada paso: la memoria activa bajaba a cero, pero 2,4 GB se quedaban en esa reserva. El primer arreglo, vaciar la reserva al soltar el modelo, pasó la prueba una vez y falló la siguiente: a veces la memoria llegaba a la reserva un instante después de vaciarla. El arreglo final pone la reserva a cero mientras el modelo no está cargado, así que la memoria vuelve a macOS aunque llegue tarde. En seis liberaciones seguidas, Dictado bajó de unos 2,6 GB a menos de 220 MB.
+
+- **Si hay un apartado de cifras**, puedes añadir: *al apagar la IA, la memoria baja de ~2,6 GB a menos de 220 MB al momento (medido en seis liberaciones)*.
+- **En "La historia"** puedes usar la lección: *"liberar" en el código no es liberar en el sistema, y una medición buena no prueba un arreglo: hay que repetirla*.
+- **Enlace al informe:** https://github.com/aris-multimedia/dictado/blob/main/docs/incidencias/0002-memoria-del-editor-no-se-liberaba.md
+
+## Versión 0.2.1 (2026-12-08)
+
+Si el portfolio todavía describe la v0.2, añade también esto:
 - **En "Algunas cosas solo aparecieron al usar el producto real"**, añade un punto:
 
   > **La píldora desaparecía después de un reposo.** El dictado seguía funcionando, pero la píldora no salía en ninguna pantalla. Sin poder capturar la pantalla, leí el estado de la ventana en el servidor de ventanas de macOS: estaba "mostrada", pero en escritorios (Spaces) que nadie miraba. Al despertar, macOS renueva los escritorios, y la app, que creaba la ventana una sola vez, confiaba en que seguía visible. Ahora la recoloca en cada dictado, la reconstruye si no está en el escritorio activo y anota dónde la pone.
@@ -57,7 +68,8 @@ Lo interesante para un puesto de Forward Deployed Engineer es el criterio, no so
 - **Benchmark antes de decidir.** El motor de transcripción y el modelo del editor se eligieron con datos (5 candidatos y la misma prueba para todos), no por intuición.
 - **Que la IA no pueda inventar, en lugar de pedirle que no lo haga.** Un verificador en código y una reparación que conserva el trabajo útil del modelo.
 - **El benchmark encontró un fallo oculto:** la versión anterior perdía un párrafo entero en dictados que mezclaban idiomas.
-- **Diagnosticar sin adivinar (v0.2.1).** La píldora desaparecía tras un reposo. Antes de tocar código se demostró la causa con los metadatos del servidor de ventanas: la ventana estaba "visible" en escritorios que nadie miraba. Informe completo en el enlace de arriba.
+- **Medir lo que ve el usuario (v0.2.2).** Al apagar la IA, la memoria no bajaba. El código soltaba el modelo, pero la librería de GPU se quedaba los 2,4 GB en una reserva propia. Una prueba repetible lo demostró antes de tocar nada; repetirla destapó una carrera en el primer arreglo. El final baja la memoria de ~2,6 GB a menos de 220 MB.
+- **Diagnosticar sin adivinar (v0.2.1).** La píldora desaparecía tras un reposo. Antes de tocar código se demostró la causa con los metadatos del servidor de ventanas: la ventana estaba "visible" en escritorios que nadie miraba. Informe: https://github.com/aris-multimedia/dictado/blob/main/docs/incidencias/0001-pildora-invisible-tras-reposo.md
 - **Saber dónde parar.** Un modelo pequeño en local no llega al nivel de los servicios en la nube. En lugar de añadir modelos más grandes y más memoria, el editor quedó como extra opcional y la versión base sigue siendo ligera.
 
 ## Enlaces

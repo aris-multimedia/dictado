@@ -162,7 +162,7 @@ Los dos casos trampa (una corrección citada y una palabrota citada) siguen sin 
 
 El autor dejó claro que la app es, ante todo, para dictar, y que 3,6 GB de memoria no pueden ser obligatorios. Quedó así:
 - **La descarga es opcional** y el modelo se puede borrar desde Ajustes, con confirmación.
-- **Se activa y se desactiva** en Ajustes y en el menú de la barra superior, para soltar la memoria cuando otra app la necesita (Photoshop, por ejemplo). Al desactivarlo se libera al momento.
+- **Se activa y se desactiva** en Ajustes y en el menú de la barra superior, para soltar la memoria cuando otra app la necesita (Photoshop, por ejemplo). Al desactivarlo se libera al momento. *Nota (0.2.2): hasta esa versión no era así. Al soltar el modelo, MLX guardaba su memoria en una reserva propia y no la devolvía a macOS. Ahora se vacía esa reserva cada vez que se suelta el modelo ([incidencia 0002](../incidencias/0002-memoria-del-editor-no-se-liberaba.md)).*
 - **Sin dictar, la memoria se libera a los 2 minutos**, antes eran 5. Volver a cargarlo cuesta 1–2 s, que se solapan con el habla.
 - **Ajustes explica** la memoria, el tiempo extra y dónde está el modelo.
 

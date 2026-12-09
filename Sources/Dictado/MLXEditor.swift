@@ -1,10 +1,12 @@
 import DictadoCore
 import Foundation
 import HuggingFace
+import MLX
 import MLXHuggingFace
 import MLXLLM
 import MLXLMCommon
 import Tokenizers
+import os
 
 /// The AI editor: Qwen3.5-4B (4-bit) running on the GPU with MLX, while
 /// Whisper uses the Neural Engine (ADR 0013). Chosen on bench/editor: the best
@@ -13,6 +15,9 @@ import Tokenizers
 /// - Downloaded once (~3 GB) to ~/Library/Application Support/Dictado/LLM.
 /// - Loaded when a dictation starts and released after a few idle minutes, so
 ///   the ~3 GB of memory are only taken while dictating.
+/// - Releasing also gives the GPU memory back to macOS: MLX keeps freed
+///   buffers in its own cache for reuse, so dropping the model alone left
+///   ~2.4 GB taken until the app quit (fixed in 0.2.2, docs/incidencias/0002).
 actor MLXEditor {
     enum Status: Equatable, Sendable {
         case notDownloaded
@@ -51,6 +56,9 @@ actor MLXEditor {
     private var loading: Task<ModelContainer, Error>?
     private var unload: Task<Void, Never>?
     private var onStatus: (@Sendable (Status) -> Void)?
+    private let log = Logger(subsystem: "dev.dictado.mac", category: "editor")
+    /// MLX's own cache limit, restored while the model is loaded.
+    private static let loadedCacheLimit = Memory.cacheLimit
 
     func setStatusHandler(_ handler: @escaping @Sendable (Status) -> Void) {
         onStatus = handler
@@ -63,6 +71,7 @@ actor MLXEditor {
     func prepare() async throws -> ModelContainer {
         unload?.cancel()
         if let container { return container }
+        Memory.cacheLimit = Self.loadedCacheLimit   // fast reuse while dictating
         if let loading { return try await loading.value }
         let task = Task { () throws -> ModelContainer in
             // Already downloaded: load from disk, no network at all (dictation
@@ -159,6 +168,7 @@ actor MLXEditor {
     private func releaseIfIdle() {
         guard loading == nil else { return }
         container = nil
+        freeGPUMemory(reason: "idle")
         report(.idle)
     }
 
@@ -168,7 +178,24 @@ actor MLXEditor {
         loading?.cancel()
         loading = nil
         container = nil
+        freeGPUMemory(reason: "turned off")
         report(Self.isDownloaded ? .idle : .notDownloaded)
+    }
+
+    /// Hands the model's GPU buffers back to macOS. Dropping the container
+    /// frees the weights inside MLX, but MLX moves freed buffers to its cache
+    /// and only returns them to the system when the cache is over its limit.
+    /// The last reference to the weights can go a moment after this runs (an
+    /// edit in flight, a task inside the library), so clearing the cache once
+    /// is not enough: with the limit at 0, every buffer freed from now on goes
+    /// straight back to macOS. prepare() restores the limit.
+    private func freeGPUMemory(reason: String) {
+        _ = Self.loadedCacheLimit   // read MLX's default before changing it
+        let before = Memory.cacheMemory
+        Memory.cacheLimit = 0
+        Memory.clearCache()
+        let mb = { (bytes: Int) in bytes / 1_048_576 }
+        log.info("Editor released (\(reason, privacy: .public)): cache \(mb(before)) MB → \(mb(Memory.cacheMemory)) MB, active \(mb(Memory.activeMemory)) MB")
     }
 
     /// Deletes the downloaded model (~3 GB) from disk.
